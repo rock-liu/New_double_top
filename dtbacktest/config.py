@@ -1,0 +1,103 @@
+"""全部可调参数，唯一来源。任何魔数都必须出现在这里，并对应 docs/spec.md 的一条决策。"""
+from __future__ import annotations
+
+from dataclasses import asdict, dataclass, field
+
+
+@dataclass(frozen=True)
+class Config:
+    # ---- 资金与风险 (D1–D5) ----
+    initial_capital: float = 10_000.0
+    ruin_pct_of_initial: float = 0.25
+    risk_fixed: float = 200.0
+    risk_switch_equity: float = 20_000.0
+    risk_pct: float = 0.02
+    daily_loss_limit: float = 0.10
+    max_consecutive_losses: int = 5
+    leverage: float = 5.0
+    leverage_multiplier: bool = False
+    max_positions: int = 5
+    cooldown_bars: int = 20
+
+    # ---- 信号 (D13–D22) ----
+    ema_len: int = 20
+    lookback: int = 50
+    double_mult: float = 2.0
+    ema_band_pct: float = 0.10
+    ema_bypass_pct: float = 0.10
+    entry1_frac: float = 0.95
+    entry2_frac: float = 1.00
+    macd_fast: int = 12
+    macd_slow: int = 26
+    macd_signal: int = 9
+    momentum_ratio: float = 0.20
+    prep_lifetime_bars: int = 20
+    # D22 的两种落地方式：
+    #   confirm_then_limit —— 条件3 收盘确认后才挂 95% 限价（Q25 的原决定）。实测副作用：
+    #                         确认时价格已在 95% 之上，挂单=市价追空，只有 3.3% 的成交落在 95%。
+    #   resting_limit      —— 回踩进带且动能达标即挂两档限价，等价格自己上来；成交时用上一根
+    #                         已收盘 K 线复核动能，避免未来函数。
+    entry_mode: str = "resting_limit"
+    # D13：0 = 观察池/观察池1 无时限（需求"不限定 K 线数量"）。非 0 时从前高起算超时退回 IDLE，
+    # 否则每个币整个历史只可能走一次状态机，成交密度被结构性压到 ~0.25 笔/币/年。
+    state_timeout_bars: int = 0
+
+    # ---- 仓位与离场 (D23–D29) ----
+    stop_buffer: float = 0.01
+    tp_r: float = 5.0
+    body_ratio: float = 2.0
+    min_body_atr: float = 0.5
+    atr_len: int = 14
+    max_hold_bars: int = 180
+
+    # ---- 成本 (D30–D32) ----
+    maker_fee: float = 0.0002
+    taker_fee: float = 0.0005
+    funding_hours: int = 8
+    slip_large_bp: float = 5.0      # 24h 成交额 > 1e8
+    slip_mid_bp: float = 10.0       # 1e7–1e8
+    slip_small_bp: float = 25.0     # < 1e7
+    slip_large_qv: float = 1e8
+    slip_mid_qv: float = 1e7
+
+    # ---- 样本 (D7–D12) ----
+    start: str = "2022-11-01"
+    end: str = "2026-10-31"
+    exclude_top_mcap: int = 20
+    top_gainers: int = 50
+    gainers_lookback_bars: int = 6   # 4h × 6 = 24h
+
+    # ---- 蒙特卡洛 (D34–D41) ----
+    mc_paths: int = 10_000
+    mc_cut: float = 0.0
+    mc_method: str = "iid"
+    mc_block: int = 10
+    seed: int = 42
+
+    # ---- 元信息 ----
+    tags: tuple[str, ...] = field(default_factory=tuple)
+
+    # ---- 派生 ----
+    @property
+    def ruin_equity(self) -> float:
+        """D2：破产线 = 初始本金的 25%。"""
+        return self.initial_capital * self.ruin_pct_of_initial
+
+    def risk_amount(self, equity: float) -> float:
+        """D3：开仓时点判定，固定 200 直到权益跨过 2 万，之后 2% 复利。"""
+        if equity <= self.risk_switch_equity:
+            return self.risk_fixed
+        return equity * self.risk_pct
+
+    def slippage_rate(self, quote_volume_24h: float) -> float:
+        """D31：按信号日 24h 成交额分档，返回单边比例。"""
+        if quote_volume_24h >= self.slip_large_qv:
+            return self.slip_large_bp / 10_000
+        if quote_volume_24h >= self.slip_mid_qv:
+            return self.slip_mid_bp / 10_000
+        return self.slip_small_bp / 10_000
+
+    def to_dict(self) -> dict:
+        d = asdict(self)
+        d["ruin_equity"] = self.ruin_equity
+        return d
