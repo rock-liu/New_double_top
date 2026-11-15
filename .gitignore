@@ -1,7 +1,8 @@
 # 数据与产物不入库：缓存 156MB、图片几十 MB，git 存的是"能重跑出它们的东西"
 data/cache/
 out/
-runs/*/report.txt
+runs/*/trades.csv
+runs/*/equity.csv
 
 __pycache__/
 *.pyc

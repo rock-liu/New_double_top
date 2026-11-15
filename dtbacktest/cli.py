@@ -7,7 +7,7 @@ import time
 
 import pandas as pd
 
-from . import store, universe
+from . import runner, store, universe
 from .config import Config
 from .signals import detect_trades
 
@@ -213,90 +213,18 @@ def cmd_backtest(args: argparse.Namespace) -> int:
 
 
 def cmd_report(args: argparse.Namespace) -> int:
-    import json
-
-    from . import montecarlo, report
-
     cfg = Config()
     symbols = universe.select_universe(store.list_symbols())
     if args.symbols:
         symbols = universe.probe_sample(symbols, args.symbols)
     t0 = time.time()
-    bt, panel = _run(cfg, symbols, args.workers)
-    s = bt.summary()
-    coin_years = sum(len(df) * 4 / 24 / 365 for df in panel.values())
-    _p(f"币·年 {coin_years:.0f}，候选密度 {(s['trades'] + sum(s['rejections'].values())) / coin_years:.3f} "
-       f"笔/币/年，成交密度 {s['trades'] / coin_years:.3f} 笔/币/年")
-    _p(f"拒绝明细 {s['rejections']}")
-
-    if not bt.trades:
-        _p("没有成交，无法出报告。")
-        return 1
-
-    # 蒙特卡洛输入：净 R 与相邻两笔的间隔天数
-    df = pd.DataFrame([{"ts": t.ts_exit, "r": t.net_r} for t in bt.trades]).sort_values("ts")
-    gaps = df["ts"].diff().dt.total_seconds().fillna(0).to_numpy() / 86400.0
-    mc_res = montecarlo.simulate(
-        cfg, df["r"].to_numpy(), gaps,
-        n_paths=args.mc_paths, method=args.mc_method, seed=args.seed,
-    )
-    m = montecarlo.metrics(mc_res)
-    m["seed"] = args.seed
-
-    short = {"bear_2022H2_2023": "bear", "bull_2024_2025": "bull", "correction_2026": "corr"}
-    span_days = (bt.trades[-1].ts_exit - bt.trades[0].ts_entry).days
-    coverage = {name: 0 for name, _, _ in REGIMES}
-    for t in bt.trades:
-        ts = t.ts_entry
-        for name, lo, hi in REGIMES:
-            if pd.Timestamp(lo, tz="UTC") <= ts <= pd.Timestamp(hi, tz="UTC"):
-                coverage[name] += 1
-    cov_ok = all(v >= 100 for v in coverage.values())
-
-    lev_used = [
-        t.q * t.entry_ref / max(t.equity_after - t.pnl, 1e-9) for t in bt.trades
-    ]
-    meta = {
-        "initial_capital": cfg.initial_capital,
-        "ruin_equity": cfg.ruin_equity,
-        "ruin_pct": cfg.ruin_pct_of_initial,
-        "risk_fixed": cfg.risk_fixed,
-        "risk_switch": cfg.risk_switch_equity,
-        "risk_pct": cfg.risk_pct,
-        "leverage": cfg.leverage,
-        "lev_used_med": float(pd.Series(lev_used).median()),
-        "universe": bt.universe_size,
-        "window": f"{cfg.start} → {cfg.end} (UTC)",
-        "day_boundary": "00:00 Asia/Shanghai",
-        "trades": s["trades"],
-        "trades_ok": s["trades"] >= 1000,
-        "span_years": span_days / 365.25,
-        "span_ok": span_days >= 4 * 365,
-        "coverage": " ".join(f"{short[k]}:{v}" for k, v in coverage.items()),
-        "coverage_verdict": "PASS" if cov_ok else "CHECK",
-    }
-    shadow = {
-        "win_rate": s["win_rate"],
-        "expectancy_r": s["expectancy_r"],
-        "payoff": s["payoff"],
-        "avg_bars": s["avg_bars"],
-        "fees_r": s["fees_r"],
-        "cond": s["exit_mix"].get("cond", 0),
-        "trades": s["trades"],
-        "exit_mix": " ".join(f"{k}:{v}" for k, v in s["exit_mix"].items()),
-    }
-    text = report.build(m, shadow, meta)
-    out = store.ROOT / "out"
-    out.mkdir(exist_ok=True)
-    pd.DataFrame([t.__dict__ for t in bt.trades]).to_csv(out / "trades.csv", index=False)
-    bt.equity_curve.rename("equity").to_csv(out / "equity.csv")
-    (out / "report.txt").write_text(text, encoding="utf-8")
-    (out / "report.json").write_text(
-        json.dumps({"mc": m, "backtest": s, "meta": meta}, ensure_ascii=False, indent=2, default=str),
-        encoding="utf-8",
+    res = runner.run_pipeline(
+        cfg, symbols, out_dir="out",
+        mc_paths=args.mc_paths, mc_method=args.mc_method,
+        seed=args.seed, workers=args.workers, log=_p,
     )
     _p("")
-    _p(text)
+    _p(res["text"])
     _p("")
     _p(f"用时 {time.time() - t0:.1f}s | 已写入 out/report.txt 与 out/report.json")
     return 0
