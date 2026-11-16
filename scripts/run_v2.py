@@ -27,6 +27,7 @@ def run_portfolio(trades, cfg, table, panel):
     equity = cfg.initial_capital
     peak = equity
     worst_dd = 0.0
+    worst_dd_pct = 0.0
     open_pos = {}
     executed = []
     day = None
@@ -48,6 +49,8 @@ def run_portfolio(trades, cfg, table, panel):
             consec = consec + 1 if p["pnl"] < 0 else 0
             peak = max(peak, equity)
             worst_dd = min(worst_dd, equity - peak)
+            if peak > 0:
+                worst_dd_pct = min(worst_dd_pct, (equity - peak) / peak)
             executed.append(p)
 
         if halted or equity <= cfg.ruin_equity:
@@ -72,7 +75,7 @@ def run_portfolio(trades, cfg, table, panel):
         equity += p["pnl"]
         executed.append(p)
 
-    return equity, worst_dd, executed
+    return equity, worst_dd_pct, executed
 
 
 def months_of(t0: pd.Timestamp, t1: pd.Timestamp) -> list[str]:
@@ -102,8 +105,9 @@ def fetch_window(s: str, trades, cfg):
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--symbols", type=int, default=0)
+    ap.add_argument("--exit", dest="exit_mode", default="dea", choices=["dea", "v1"])
     args = ap.parse_args(argv)
-    cfg = Config()
+    cfg = replace(Config(), v2_exit_mode=args.exit_mode)
     symbols = universe.select_universe(store.list_symbols())
     if args.symbols:
         symbols = universe.probe_sample(symbols, args.symbols)
@@ -130,10 +134,18 @@ def main(argv=None) -> int:
 
     def one(item):
         s, trs = item
-        bars15, fund = fetch_window(s, trs, cfg)
-        tr2, st = detect_v2(panel[s], s, cfg,
-                            intraday=bars15.set_index("ts") if bars15 is not None and len(bars15) else None,
-                            funding=fund if fund is not None and len(fund) else None)
+        if cfg.v2_exit_mode == "v1":
+            bars15 = None
+        else:
+            bars15, _f = fetch_window(s, trs, cfg)
+        try:
+            fund = store.funding(s, (min(t.ts_entry for t in trs) - pd.Timedelta(days=3)).strftime("%Y-%m-%d"),
+                                 (max(t.exit_ts for t in trs) + pd.Timedelta(days=1)).strftime("%Y-%m-%d"))
+        except Exception:  # noqa: BLE001
+            fund = None
+        tr2, _st = detect_v2(panel[s], s, cfg,
+                             intraday=bars15.set_index("ts") if bars15 is not None and len(bars15) else None,
+                             funding=fund if fund is not None and len(fund) else None)
         return tr2
 
     all_trades = []
@@ -151,7 +163,7 @@ def main(argv=None) -> int:
 
     print("\n=== 策略 V2 结果 ===")
     print(f"成交 {len(rs)} 笔 | 胜率 {(rs > 0).mean():.1%} | 期望 {rs.mean():+.3f}R")
-    print(f"期末权益 {equity:,.0f} | 收益 {equity / cfg.initial_capital - 1:+.1%} | 最大回撤 {dd / cfg.initial_capital:.1%}")
+    print(f"期末权益 {equity:,.0f} | 收益 {equity / cfg.initial_capital - 1:+.1%} | 最大回撤 {dd:.1%}")
     print(f"离场构成 {exits}")
     print(f"成本：手续费 {fee_r.mean():.3f}R/笔，资金费 {fund_r.mean():+.3f}R/笔")
     print(f"平均持仓 {hours.mean():.1f} 小时（中位 {np.median(hours):.1f}）")

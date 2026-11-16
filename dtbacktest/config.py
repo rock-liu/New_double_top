@@ -46,6 +46,9 @@ class Config:
     v2_stop_mult: float = 1.50       # 15m 收盘 > 1.5 × P_high 止损
     v2_support_mult: float = 0.50    # 观察池1 的支撑失效线（close < 0.5 × EMA20）
     v2_funding: bool = True          # 按历史真实资金费率计费
+    # 离场口径：dea = V2 原规则（15m 1.5×P_high 止损 / 4H DEA 穿零止盈）
+    #           v1  = 回到 V1（1.01×P_high 硬止损 / 5R 止盈 / 两根实体阳线 / 180 根）
+    v2_exit_mode: str = "dea"
     # D13：0 = 观察池/观察池1 无时限（需求"不限定 K 线数量"）。非 0 时从前高起算超时退回 IDLE，
     # 否则每个币整个历史只可能走一次状态机，成交密度被结构性压到 ~0.25 笔/币/年。
     state_timeout_bars: int = 0

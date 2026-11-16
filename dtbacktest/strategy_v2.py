@@ -78,6 +78,7 @@ def detect_v2(
 
     ema = ind.ema(c, cfg.ema_len)
     dif, dea, _ = ind.macd(c, cfg.macd_fast, cfg.macd_slow, cfg.macd_signal)
+    atr = ind.atr(h, lo, c, cfg.atr_len)
     low_min = ind.rolling_min_exclusive(lo, cfg.lookback)
 
     have15 = intraday is not None and len(intraday) > 0
@@ -198,10 +199,39 @@ def detect_v2(
                 continue
             # 止盈口径（用户选 1）：入场必须 DEA ≥ 0，之后第一次 DEA < 0 才平仓。
             # 否则规则3 允许的"入场时 DEA 已为负"会让止盈条件在开仓瞬间就成立。
-            if h[t] >= p_high and dea[t] >= 0:
+            if h[t] >= p_high and (cfg.v2_exit_mode != "dea" or dea[t] >= 0):
                 entry = max(o[t], p_high)
-                exit_ts, exit_px, reason = exit_sim(t, p_high)
-                D = (cfg.v2_stop_mult - 1.0) * p_high
+                if cfg.v2_exit_mode == "v1":
+                    stop_px = p_high * (1.0 + cfg.stop_buffer)
+                    D = stop_px - entry
+                    if D <= 0:
+                        continue
+                    tp_px = entry - cfg.tp_r * D
+                    exit_i, exit_px, reason = t, entry, "time"
+                    prev_ok = False
+                    for k in range(t, min(n, t + cfg.max_hold_bars + 1)):
+                        if h[k] >= stop_px:
+                            exit_i, exit_px, reason = k, max(o[k], stop_px), "stop"
+                            break
+                        if lo[k] <= tp_px:
+                            exit_i, exit_px, reason = k, min(o[k], tp_px), "tp"
+                            break
+                        body = abs(c[k] - o[k])
+                        upper = h[k] - max(o[k], c[k])
+                        lower = min(o[k], c[k]) - lo[k]
+                        ok_bar = (c[k] > p_high and body >= cfg.body_ratio * (upper + lower)
+                                  and body >= cfg.min_body_atr * atr[k])
+                        if ok_bar and prev_ok:
+                            exit_i, exit_px, reason = k, c[k], "cond"
+                            break
+                        prev_ok = ok_bar
+                        if k - t >= cfg.max_hold_bars:
+                            exit_i, exit_px, reason = k, c[k], "time"
+                            break
+                    exit_ts = ts[exit_i]
+                else:
+                    exit_ts, exit_px, reason = exit_sim(t, p_high)
+                    D = (cfg.v2_stop_mult - 1.0) * p_high
                 gross = (entry - exit_px) / D
                 fee = (entry * cfg.maker_fee + exit_px * cfg.taker_fee) / D
                 fund_r = 0.0
