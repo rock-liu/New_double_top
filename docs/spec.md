@@ -95,6 +95,7 @@
 | D43 | CONFIGURATION 增 `Edge Model`、`Costs` 两行；报告头写 Seed/Universe/MC Paths/Bootstrap |
 | D44 | 数据时间 UTC、日界北京时间，报告头同时注明 |
 | D45 | 充分性三行：≥1000 笔、≥4 年、牛熊覆盖，各 PASS/FAIL + 实际值 |
+| D46 | 报告必须给中位期末权益的 **95% 置信区间**（两层 bootstrap：外层重采样交易序列、内层重采样路径，200×2000），与点估计并列，防止把 8.1× 当成策略属性 |
 
 ## 3. 里程碑
 
