@@ -82,7 +82,9 @@ def detect_v2(
 
     have15 = intraday is not None and len(intraday) > 0
     if have15:
-        i15_ns = intraday.index.asi8          # int64 纳秒（UTC），避免 tz-aware/naive 混比
+        # 注意：pandas 3 的 datetime64 可能不是纳秒精度（parquet 读回来常见 us），
+        # 而 Timestamp.value 恒为纳秒。必须先统一到 ns，否则 searchsorted 会静默返回末尾。
+        i15_ns = pd.DatetimeIndex(intraday.index).as_unit("ns").asi8
         i15_c = intraday["close"].to_numpy("float64")
 
     def ev(i: int, **kw) -> None:
@@ -165,6 +167,14 @@ def detect_v2(
             if t > expire:
                 state = IDLE
                 stats.timeout += 1
+                continue
+            # B（用户确认）：创新高 → 刷新锚点并退回观察池，与 v1 一致
+            if h[t] > p_high:
+                p_high, anchor = c[t], t
+                state = P1
+                expire = t + cfg.pool_lifetime_bars
+                stats.timeout += 0
+                ev(t, kind="refresh", p_high=p_high)
                 continue
             if c[t] < cfg.v2_support_mult * ema[t]:
                 state = IDLE
