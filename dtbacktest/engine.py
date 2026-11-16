@@ -144,6 +144,7 @@ def run_backtest(
     use_gainers_filter: bool = False,
     use_mcap_filter: bool = True,
     filters: dict[str, dict] | None = None,
+    funding_map: dict[str, pd.Series] | None = None,
 ) -> BacktestResult:
     """use_gainers_filter=False 时，涨幅榜只做**优先级**（Q34）：
     候选全收，同一时刻抢仓位时按排名先后；不再把 top50 当准入门槛。"""
@@ -284,6 +285,13 @@ def run_backtest(
         ) / D
 
         risk = cfg.risk_amount(equity)
+        fund_r = 0.0
+        if funding_map:
+            fs = funding_map.get(cand.symbol)
+            if fs is not None and len(fs):
+                mask = (fs.index > cand.ts_entry) & (fs.index <= cand.ts_exit)
+                # 正费率 = 多头付空头 → 空头收；负费率反之
+                fund_r = float(fs[mask].sum()) * cand.avg_entry / D
         # D4：杠杆只封顶名义
         q = risk / D
         max_q = equity * cfg.leverage / max(cand.avg_entry, 1e-12)
@@ -317,7 +325,7 @@ def run_backtest(
             "tp": cand.tp,
             "gross_r": gross,
             "cost_r": fees,
-            "net_r": gross - fees,
+            "net_r": gross - fees + fund_r,
             "risk": risk,
             "q": q,
             "entry_ref": cand.avg_entry,

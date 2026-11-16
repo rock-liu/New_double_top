@@ -46,6 +46,23 @@ def detect_all(panel: dict[str, pd.DataFrame], cfg: Config) -> dict[str, list]:
     return {sym: detect_trades(df, sym, cfg)[0] for sym, df in panel.items()}
 
 
+def _funding_map(symbols: list[str], cfg: Config, workers: int = 8) -> dict[str, pd.Series]:
+    """只给有候选成交的标的拉资金费率（v1 之前从未真正扣过这一项）。"""
+    def one(sym: str):
+        try:
+            s = store.funding(sym, cfg.start, cfg.end)
+        except Exception:  # noqa: BLE001
+            return sym, None
+        return sym, (s if len(s) else None)
+
+    out: dict[str, pd.Series] = {}
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        for sym, s in pool.map(one, symbols):
+            if s is not None:
+                out[sym] = s
+    return out
+
+
 def run_pipeline(
     cfg: Config,
     symbols: list[str] | None = None,
@@ -66,7 +83,10 @@ def run_pipeline(
     cands = detect_all(panel, cfg)
     table = universe.top_mcap_by_quarter(universe.load_mcap_table())
     filters = store.load_filters()
-    bt = run_backtest(cfg, panel, cands, mcap_table=table, filters=filters)
+    funding_map = _funding_map([s for s, v in cands.items() if v], cfg)
+    say(f"资金费率已载入 {len(funding_map)} 个标的")
+    bt = run_backtest(cfg, panel, cands, mcap_table=table, filters=filters,
+                      funding_map=funding_map)
     s = bt.summary()
     coin_years = sum(len(df) * 4 / 24 / 365 for df in panel.values())
     say(f"币·年 {coin_years:.0f}，成交密度 {s['trades'] / coin_years:.3f} 笔/币/年")
