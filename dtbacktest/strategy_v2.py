@@ -196,7 +196,9 @@ def detect_v2(
                 continue
             if t <= cond3_bar:
                 continue
-            if h[t] >= p_high:
+            # 止盈口径（用户选 1）：入场必须 DEA ≥ 0，之后第一次 DEA < 0 才平仓。
+            # 否则规则3 允许的"入场时 DEA 已为负"会让止盈条件在开仓瞬间就成立。
+            if h[t] >= p_high and dea[t] >= 0:
                 entry = max(o[t], p_high)
                 exit_ts, exit_px, reason = exit_sim(t, p_high)
                 D = (cfg.v2_stop_mult - 1.0) * p_high
