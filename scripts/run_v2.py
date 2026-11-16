@@ -75,6 +75,30 @@ def run_portfolio(trades, cfg, table, panel):
     return equity, worst_dd, executed
 
 
+def months_of(t0: pd.Timestamp, t1: pd.Timestamp) -> list[str]:
+    """覆盖 [t0, t1] 的月份列表，形如 '2024-03'。只取真正用得到的月，别按整段跨度下。"""
+    return [str(p) for p in pd.period_range(t0, t1, freq="M")]
+
+
+def fetch_window(s: str, trades, cfg):
+    """只为这些成交的持仓窗口补 15m 与资金费。"""
+    months: set[str] = set()
+    for t in trades:
+        months |= set(months_of(t.ts_entry, min(t.ts_entry + pd.Timedelta(days=30),
+                                              pd.Timestamp("2026-11-01", tz="UTC"))))
+    try:
+        bars15 = store.ensure(s, cfg.start, cfg.end, months=sorted(months), interval="15m")
+    except Exception:  # noqa: BLE001
+        bars15 = None
+    t0 = min(t.ts_entry for t in trades) - pd.Timedelta(days=3)
+    t1 = max(t.exit_ts for t in trades) + pd.Timedelta(days=1)
+    try:
+        fund = store.funding(s, t0.strftime("%Y-%m-%d"), t1.strftime("%Y-%m-%d"))
+    except Exception:  # noqa: BLE001
+        fund = None
+    return bars15, fund
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--symbols", type=int, default=0)
@@ -101,23 +125,21 @@ def main(argv=None) -> int:
             pass1[s] = tr
     print(f"pass1 有成交的标的 {len(pass1)} 个，成交 {sum(len(v) for v in pass1.values())} 笔", flush=True)
 
-    # 只为需要的窗口补 15m 与资金费
-    all_trades = []
-    for s, trs in pass1.items():
-        t0 = min(t.ts_entry for t in trs)
-        t1 = max(t.ts_entry for t in trs) + pd.Timedelta(days=30)
-        try:
-            bars15 = store.ensure(s, t0.strftime("%Y-%m-%d"), t1.strftime("%Y-%m-%d"), interval="15m")
-        except Exception:  # noqa: BLE001
-            bars15 = None
-        try:
-            fund = store.funding(s, t0.strftime("%Y-%m-%d"), t1.strftime("%Y-%m-%d"))
-        except Exception:  # noqa: BLE001
-            fund = None
+    # 只为需要的窗口补 15m 与资金费（并发，否则 300 个币串行要半小时）
+    from concurrent.futures import ThreadPoolExecutor
+
+    def one(item):
+        s, trs = item
+        bars15, fund = fetch_window(s, trs, cfg)
         tr2, st = detect_v2(panel[s], s, cfg,
                             intraday=bars15.set_index("ts") if bars15 is not None and len(bars15) else None,
                             funding=fund if fund is not None and len(fund) else None)
-        all_trades.extend(tr2)
+        return tr2
+
+    all_trades = []
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        for tr2 in pool.map(one, list(pass1.items())):
+            all_trades.extend(tr2)
     print(f"pass2 成交 {len(all_trades)} 笔", flush=True)
 
     equity, dd, executed = run_portfolio(all_trades, cfg, None, panel)
