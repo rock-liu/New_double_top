@@ -53,6 +53,8 @@ class Config:
     # D13：0 = 观察池/观察池1 无时限（需求"不限定 K 线数量"）。非 0 时从前高起算超时退回 IDLE，
     # 否则每个币整个历史只可能走一次状态机，成交密度被结构性压到 ~0.25 笔/币/年。
     state_timeout_bars: int = 0
+    # V2 的条件1 附加过滤（单独接到 v1 上验证）：最近 3 根收盘各自站上 EMA20，且 DIF/DEA 均 > 0
+    cond1_extra: bool = False
 
     # ---- 仓位与离场 (D23–D29) ----
     stop_buffer: float = 0.01

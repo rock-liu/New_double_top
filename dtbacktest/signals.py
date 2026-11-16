@@ -197,7 +197,13 @@ def detect_trades(
 
         # ---------------- 状态机 ----------------
         if state == IDLE:
-            if h[t] >= cfg.double_mult * low_min[t]:
+            ok = h[t] >= cfg.double_mult * low_min[t]
+            if ok and cfg.cond1_extra:
+                ok = (
+                    c[t] > ema20[t] and c[t - 1] > ema20[t - 1] and c[t - 2] > ema20[t - 2]
+                    and dif[t] > 0 and dea[t] > 0
+                )
+            if ok:
                 state = WATCH
                 anchor_high, p_high, h_high = t, c[t], h[t]
                 stats.cond1 += 1
