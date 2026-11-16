@@ -80,6 +80,12 @@ def run_pipeline(
                                  method=mc_method, seed=seed)
     m = montecarlo.metrics(mc_res)
     m["seed"] = seed
+    say("计算中位数 95% 置信区间（两层 bootstrap）…")
+    ci = montecarlo.bootstrap_median_ci(cfg, r["r"].to_numpy(), gaps, n_boot=200,
+                                        n_paths=2000, seed=seed)
+    m["median_ci_lo"] = ci["lo"]
+    m["median_ci_hi"] = ci["hi"]
+    m["median_ci_note"] = f"bootstrap {ci['n_boot']}×{ci['n_paths']}"
 
     span_days = (bt.trades[-1].ts_exit - bt.trades[0].ts_entry).days
     coverage = {name: 0 for name, _, _ in REGIMES}

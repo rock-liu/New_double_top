@@ -1,3 +1,4 @@
 run_id,ts,name,git_commit,git_dirty,params_json,trades,win_rate,expectancy_r,total_return,max_dd_pct,pop,ruin,mc_median,mc_worst,span_years
 20261115T1129_baseline,2026-11-15T11:30:17,baseline,3239da1,True,{},505,0.3307,0.2776,8.2888,-0.2059,0.9938,0.0058,80957.56,782.23,3.9
 20261115T1130_momentum-030,2026-11-15T11:31:38,momentum-030,d7cc8d8,False,"{""momentum_ratio"": 0.3}",595,0.3378,0.3339,15.8155,-0.276,0.9971,0.0028,232664.7,1825.73,3.9
+20261116T1355_median-ci,2026-11-16T13:56:38,median-ci,ff6c07b,True,{},505,0.3307,0.2776,8.2888,-0.2059,0.9938,0.0058,80957.56,782.23,3.9

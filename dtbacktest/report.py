@@ -97,6 +97,10 @@ def build(
     add(section("EQUITY PERFORMANCE (资金表现)"))
     add(row("Average Final Equity (平均权益)", money(mc["avg_final"]), pct(mc["avg_ret"])))
     add(row("Median Final Equity (中位数权益)", money(mc["median_final"]), pct(mc["median_ret"])))
+    if mc.get("median_ci_hi") and mc.get("median_ci_lo"):
+        add(row("Median 95% CI (中位数置信区间)",
+                f"{mc['median_ci_lo'] / init:.1f}× – {mc['median_ci_hi'] / init:.1f}×",
+                mc.get("median_ci_note", "")))
     add(row("Best Case / High Bound (最佳/上限)", money(mc["best_final"]), pct(mc["best_ret"])))
     add(row("Worst Case / Low Bound (最差/下限)", money(mc["worst_final"]), pct(mc["worst_ret"])))
     add("-" * WIDTH)

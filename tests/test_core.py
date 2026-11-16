@@ -144,6 +144,37 @@ def test_entry_never_above_stop():
                 assert f.price < t.stop, f"entry {f.price} >= stop {t.stop}"
 
 
+def test_vectorized_sim_matches_scalar():
+    """向量化路径模拟必须与标量参考实现逐条一致——置信区间依赖它。"""
+    from dtbacktest import montecarlo as mc
+
+    cfg = Config()
+    rng = np.random.default_rng(3)
+    paths, n = 40, 120
+    rs = rng.normal(0.2, 2.0, (paths, n))
+    gs = rng.exponential(0.7, (paths, n))
+
+    eq, dd, pct, streak = mc.simulate_matrix(cfg, rs, gs)
+    for p in range(paths):
+        e, d, pc, s, _min_eq, _ruined = mc._simulate_one(cfg, rs[p], gs[p])
+        assert eq[p] == pytest.approx(e, abs=1e-6)
+        assert dd[p] == pytest.approx(d, abs=1e-6)
+        assert pct[p] == pytest.approx(pc, abs=1e-9)
+        assert streak[p] == s
+
+
+def test_bootstrap_ci_width_positive():
+    from dtbacktest import montecarlo as mc
+
+    cfg = Config()
+    rng = np.random.default_rng(5)
+    r = rng.normal(0.25, 1.8, 200)
+    g = np.full(200, 2.0)
+    ci = mc.bootstrap_median_ci(cfg, r, g, n_boot=20, n_paths=200)
+    assert ci["hi"] > ci["lo"]
+    assert ci["lo"] > 0
+
+
 def test_no_overlapping_positions_per_symbol():
     cfg = Config()
     bars = _synthetic(seed=11)
