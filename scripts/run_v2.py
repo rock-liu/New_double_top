@@ -106,8 +106,9 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--symbols", type=int, default=0)
     ap.add_argument("--exit", dest="exit_mode", default="dea", choices=["dea", "v1"])
+    ap.add_argument("--entry", dest="entry_style", default="single", choices=["single", "two_lot"])
     args = ap.parse_args(argv)
-    cfg = replace(Config(), v2_exit_mode=args.exit_mode)
+    cfg = replace(Config(), v2_exit_mode=args.exit_mode, v2_entry_style=args.entry_style)
     symbols = universe.select_universe(store.list_symbols())
     if args.symbols:
         symbols = universe.probe_sample(symbols, args.symbols)

@@ -199,17 +199,41 @@ def detect_v2(
                 continue
             # 止盈口径（用户选 1）：入场必须 DEA ≥ 0，之后第一次 DEA < 0 才平仓。
             # 否则规则3 允许的"入场时 DEA 已为负"会让止盈条件在开仓瞬间就成立。
-            if h[t] >= p_high and (cfg.v2_exit_mode != "dea" or dea[t] >= 0):
+            # 两档入场时，触发价是 0.95×P_high（而不是 P_high），否则会变成"冲到前高后
+            # 才去补挂 95% 档"，成交价被开盘价顶上去了（这是第一次跑出 4% 胜率的原因）。
+            gate = (cfg.entry1_frac * p_high
+                    if (cfg.v2_exit_mode == "v1" and cfg.v2_entry_style == "two_lot")
+                    else p_high)
+            if h[t] >= gate and (cfg.v2_exit_mode != "dea" or dea[t] >= 0):
                 entry = max(o[t], p_high)
                 if cfg.v2_exit_mode == "v1":
                     stop_px = p_high * (1.0 + cfg.stop_buffer)
-                    D = stop_px - entry
+                    if cfg.v2_entry_style == "two_lot":
+                        levels = [(cfg.entry1_frac * p_high, 0.5), (cfg.entry2_frac * p_high, 0.5)]
+                    else:
+                        levels = [(cfg.entry2_frac * p_high, 1.0)]
+                    avg_level = sum(p * w for p, w in levels)
+                    D = stop_px - avg_level
                     if D <= 0:
                         continue
-                    tp_px = entry - cfg.tp_r * D
+                    tp_px = avg_level - cfg.tp_r * D
+                    fills = []
+                    for level, w in levels:
+                        if h[t] >= level:
+                            px = max(o[t], level)
+                            if px < stop_px:
+                                fills.append((px, w))
+                    if not fills:
+                        continue
                     exit_i, exit_px, reason = t, entry, "time"
                     prev_ok = False
+                    nxt = len(fills)
                     for k in range(t, min(n, t + cfg.max_hold_bars + 1)):
+                        while nxt < len(levels) and h[k] >= levels[nxt][0]:
+                            px = max(o[k], levels[nxt][0])
+                            if px < stop_px:
+                                fills.append((px, levels[nxt][1]))
+                            nxt += 1
                         if h[k] >= stop_px:
                             exit_i, exit_px, reason = k, max(o[k], stop_px), "stop"
                             break
@@ -229,6 +253,28 @@ def detect_v2(
                             exit_i, exit_px, reason = k, c[k], "time"
                             break
                     exit_ts = ts[exit_i]
+                    gross = sum(w * (px - exit_px) for px, w in fills) / D
+                    fee = (sum(w * px for px, w in fills) * cfg.maker_fee
+                           + sum(w for _, w in fills) * exit_px * cfg.taker_fee) / D
+                    fund_r = 0.0
+                    if funding is not None and len(funding):
+                        mask = (funding.index > ts[t]) & (funding.index <= exit_ts)
+                        fund_r = float(funding[mask].sum()) * avg_level / D
+                    out.append(
+                        V2Trade(
+                            symbol=symbol, i_entry=t, ts_entry=ts[t],
+                            entry=sum(w * px for px, w in fills) / sum(w for _, w in fills),
+                            p_high=p_high, stop=stop_px, exit_ts=exit_ts, exit_price=exit_px,
+                            exit_reason=reason, gross_r=gross, fee_r=fee, funding_r=fund_r,
+                            net_r=gross - fee + fund_r,
+                            holding_hours=(exit_ts - ts[t]).total_seconds() / 3600.0,
+                            qv24=float(np.nansum(qv[max(0, t - 5): t + 1])),
+                        )
+                    )
+                    stats.entries += 1
+                    cooldown_until = t + cfg.cooldown_bars
+                    state = IDLE
+                    continue
                 else:
                     exit_ts, exit_px, reason = exit_sim(t, p_high)
                     D = (cfg.v2_stop_mult - 1.0) * p_high
