@@ -113,9 +113,9 @@ def list_symbols(force: bool = False) -> list[str]:
     return symbols
 
 
-def list_months(symbol: str) -> list[str]:
-    """该 symbol 下有 4h 月档的月份，形如 '2024-03'。"""
-    prefix = f"{S3_PREFIX}/{symbol}/4h/"
+def list_months(symbol: str, interval: str = "4h") -> list[str]:
+    """该 symbol 下有指定周期月档的月份，形如 '2024-03'。"""
+    prefix = f"{S3_PREFIX}/{symbol}/{interval}/"
     _, keys = _list_all(prefix)
     months = []
     for key in keys:
@@ -159,26 +159,27 @@ def _normalize(df: pd.DataFrame) -> pd.DataFrame:
     return df.sort_values("ts").drop_duplicates("ts").reset_index(drop=True)
 
 
-def month_url(symbol: str, month: str) -> str:
-    return f"{S3_HOST}/{S3_BUCKET}/{S3_PREFIX}/{symbol}/4h/{symbol}-4h-{month}.zip"
+def month_url(symbol: str, month: str, interval: str = "4h") -> str:
+    return f"{S3_HOST}/{S3_BUCKET}/{S3_PREFIX}/{symbol}/{interval}/{symbol}-{interval}-{month}.zip"
 
 
-def fetch_month(symbol: str, month: str) -> pd.DataFrame:
-    return _normalize(_parse_zip(_get(month_url(symbol, month))))
+def fetch_month(symbol: str, month: str, interval: str = "4h") -> pd.DataFrame:
+    return _normalize(_parse_zip(_get(month_url(symbol, month, interval))))
 
 
-def cache_path(symbol: str) -> Path:
-    return CACHE_DIR / symbol / "4h.parquet"
+def cache_path(symbol: str, interval: str = "4h") -> Path:
+    return CACHE_DIR / symbol / f"{interval}.parquet"
 
 
-def ensure(symbol: str, start: str, end: str, months: list[str] | None = None) -> pd.DataFrame:
+def ensure(symbol: str, start: str, end: str, months: list[str] | None = None,
+           interval: str = "4h") -> pd.DataFrame:
     """保证 symbol 在 [start, end] 的 4h 数据已落盘，返回切片后的 DataFrame。
 
     月档清单会缓存到 `data/cache/{SYMBOL}/months.json`：否则每调一次 ensure 就要打一次
     S3 LIST，全池 867 个币在串行路径上会白等近十分钟（P1 实测）。
     """
-    path = cache_path(symbol)
-    meta_path = path.parent / "months.json"
+    path = cache_path(symbol, interval)
+    meta_path = path.parent / f"months-{interval}.json"
     if path.exists():
         df = pd.read_parquet(path)
     else:
@@ -198,7 +199,7 @@ def ensure(symbol: str, start: str, end: str, months: list[str] | None = None) -
         if cached is not None:
             want = [m for m in cached if lo <= m <= hi]
         else:
-            want = [m for m in list_months(symbol) if lo <= m <= hi]
+            want = [m for m in list_months(symbol, interval) if lo <= m <= hi]
             import json
 
             meta_path.parent.mkdir(parents=True, exist_ok=True)
@@ -213,7 +214,7 @@ def ensure(symbol: str, start: str, end: str, months: list[str] | None = None) -
         frames = []
         for month in missing:
             try:
-                frames.append(fetch_month(symbol, month))
+                frames.append(fetch_month(symbol, month, interval))
             except urllib.error.HTTPError:
                 continue
         if frames:
@@ -285,3 +286,48 @@ def load_filters(force: bool = False) -> dict[str, dict]:
     cache.parent.mkdir(parents=True, exist_ok=True)
     cache.write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
     return out
+
+
+def funding(symbol: str, start: str, end: str, force: bool = False) -> pd.Series:
+    """历史资金费率（8h 结算点）。index=结算时刻 UTC，value=费率（正=多头付空头）。
+
+    v1 只把"Funding 8h"印在报告上，实际没扣；v2 按币安真实值计入。
+    """
+    import json
+
+    lo = pd.Timestamp(start, tz="UTC")
+    hi = pd.Timestamp(end, tz="UTC")
+    cache = CACHE_DIR / symbol / "funding.parquet"
+    if cache.exists() and not force:
+        s = pd.read_parquet(cache)["rate"]
+        s.index = pd.to_datetime(s.index, utc=True)
+        if len(s) and s.index.min() <= lo and s.index.max() >= hi - pd.Timedelta(hours=8):
+            return s[(s.index >= lo) & (s.index <= hi)]
+
+    out = []
+    cursor = lo
+    while cursor < hi:
+        url = (
+            "https://fapi.binance.com/fapi/v1/fundingRate"
+            f"?symbol={symbol}&startTime={int(cursor.timestamp() * 1000)}"
+            f"&endTime={int(hi.timestamp() * 1000)}&limit=1000"
+        )
+        try:
+            rows = json.loads(_get(url))
+        except Exception:  # noqa: BLE001
+            break
+        if not rows:
+            break
+        out.extend(rows)
+        last = pd.Timestamp(rows[-1]["fundingTime"], unit="ms", tz="UTC")
+        if last <= cursor or len(rows) < 1000:
+            break
+        cursor = last + pd.Timedelta(hours=8)
+
+    idx = pd.to_datetime([r["fundingTime"] for r in out], unit="ms", utc=True)
+    s = pd.Series([float(r["fundingRate"]) for r in out], index=idx, name="rate").sort_index()
+    s = s[~s.index.duplicated()]
+    if len(s):
+        cache.parent.mkdir(parents=True, exist_ok=True)
+        s.to_frame().to_parquet(cache)
+    return s[(s.index >= lo) & (s.index <= hi)]
