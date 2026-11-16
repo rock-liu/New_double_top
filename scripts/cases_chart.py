@@ -51,7 +51,7 @@ def pick_cases(df: pd.DataFrame, n_win: int, n_lose: int) -> pd.DataFrame:
     return out.sort_values("ts_entry")
 
 
-def draw_case(trade: pd.Series, cfg: Config, idx: int) -> Path:
+def draw_case(trade: pd.Series, cfg: Config, idx: int, trace: list | None = None) -> Path:
     sym = trade["symbol"]
     bars = store.ensure(sym, cfg.start, cfg.end).set_index("ts")
     ts_entry = pd.Timestamp(trade["ts_entry"])
@@ -68,10 +68,12 @@ def draw_case(trade: pd.Series, cfg: Config, idx: int) -> Path:
                               cfg.macd_slow, cfg.macd_signal)
     dif, dea, hist = dif[lo: hi + 1], dea[lo: hi + 1], hist[lo: hi + 1]
 
-    trace: list[dict] = []
-    detect_trades(bars, sym, cfg, trace=trace)
+    trace_auto: list[dict] = []
+    if trace is None:
+        detect_trades(bars, sym, cfg, trace=trace_auto)
+    all_ev = trace if trace is not None else trace_auto
     t0, t1 = w.index[0], w.index[-1]
-    ev = [e for e in trace if t0 <= e["ts"] <= t1]
+    ev = [e for e in all_ev if t0 <= e["ts"] <= t1]
 
     x = np.arange(len(w))
     fig, (ax, ax2) = plt.subplots(

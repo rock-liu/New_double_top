@@ -116,7 +116,7 @@ def detect_v2(
                 return pd.Timestamp(int(i15_ns[k]), tz="UTC"), float(i15_c[k]), "time"
 
         # 无 15m 数据：退化为 4H 收盘判定
-        for k in range(i0, horizon + 1):
+        for k in range(i0 + 1, horizon + 1):
             if c[k] > stop_px:
                 return ts[k], c[k], "stop15"
             if dea[k] < 0:
@@ -228,7 +228,7 @@ def detect_v2(
                     exit_i, exit_px, reason = t, entry, "time"
                     prev_ok = False
                     nxt = len(fills)
-                    for k in range(t, min(n, t + cfg.max_hold_bars + 1)):
+                    for k in range(t + 1, min(n, t + cfg.max_hold_bars + 1)):
                         while nxt < len(levels) and h[k] >= levels[nxt][0]:
                             px = max(o[k], levels[nxt][0])
                             if px < stop_px:

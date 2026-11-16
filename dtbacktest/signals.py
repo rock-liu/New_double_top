@@ -157,6 +157,8 @@ def detect_trades(
 
         # ---------------- 已有持仓：只管离场 ----------------
         if pos is not None:
+            if t == pos["i_entry"]:
+                continue  # 成交当根不判离场：当根 open 早于成交，用了就是偷看
             if len(pos["fills"]) == 1 and h[t] >= pos["pending_level"]:
                 price = max(o[t], pos["pending_level"])
                 if price < pos["stop"]:
