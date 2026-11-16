@@ -263,6 +263,11 @@ def run_backtest(
                 rejections.mcap += 1
                 continue
 
+        # 5) 流动性下限（B3）
+        if cfg.min_qv24 > 0 and cand.qv24 < cfg.min_qv24:
+            rejections.gainers += 1
+            continue
+
         # 5) 涨幅榜：默认只做优先级（Q34），旧口径用 use_gainers_filter=True 复现
         if use_gainers_filter and rank.get(id(cand), 10**9) > cfg.top_gainers:
             rejections.gainers += 1

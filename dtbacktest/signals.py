@@ -163,7 +163,7 @@ def detect_trades(
                     pos["fills"].append(Fill(t, price, 0.5))
                     ev(t, kind="entry2", price=price)
 
-            stop = pos["stop"]
+            stop = pos["cur_stop"]
             tp = pos["tp"]
             if h[t] >= stop:
                 close_position(t, max(o[t], stop), "stop")
@@ -187,6 +187,10 @@ def detect_trades(
                 close_position(t, c[t], "cond")
                 continue
             pos["prev_bar_ok"] = ok_bar
+            if (cfg.breakeven_at_r > 0 and not pos.get("be", False)
+                    and lo[t] <= pos["avg_full"] - cfg.breakeven_at_r * pos["D"]):
+                pos["be"] = True
+                pos["cur_stop"] = pos["avg_full"]
 
             if t - pos["i_entry"] >= cfg.max_hold_bars:
                 close_position(t, c[t], "time")
@@ -326,6 +330,9 @@ def detect_trades(
                 "i_entry": t,
                 "i_signal": cond3_bar,
                 "stop": stop,
+                "cur_stop": stop,
+                "avg_full": avg_full,
+                "be": False,
                 "tp": avg_full - cfg.tp_r * D,
                 "D": D,
                 "qv24": float(np.nansum(qv[max(0, t - 5): t + 1])),

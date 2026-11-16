@@ -55,6 +55,10 @@ class Config:
     state_timeout_bars: int = 0
     # V2 的条件1 附加过滤（单独接到 v1 上验证）：最近 3 根收盘各自站上 EMA20，且 DIF/DEA 均 > 0
     cond1_extra: bool = False
+    # A1：浮盈达到 N×R 后把止损移到成本价（0 = 关闭）
+    breakeven_at_r: float = 0.0
+    # B3：入场要求 24h 成交额下限（USDT；0 = 关闭）
+    min_qv24: float = 0.0
 
     # ---- 仓位与离场 (D23–D29) ----
     stop_buffer: float = 0.01
