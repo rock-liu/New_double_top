@@ -38,9 +38,23 @@ class Config:
     #   resting_limit      —— 回踩进带且动能达标即挂两档限价，等价格自己上来；成交时用上一根
     #                         已收盘 K 线复核动能，避免未来函数。
     entry_mode: str = "resting_limit"
+
+    # ---- 策略 V2（docs/strategy-v2.md）----
+    pool_lifetime_bars: int = 50     # 每个观察池的寿命（4H 根数）
+    v2_entry_frac: float = 0.90      # 观察池2 的价格门槛（0.9 × P_high）
+    v2_momentum_ratio: float = 0.80  # DIF/DEA 需低于前高的 80%
+    v2_stop_mult: float = 1.50       # 15m 收盘 > 1.5 × P_high 止损
+    v2_support_mult: float = 0.50    # 观察池1 的支撑失效线（close < 0.5 × EMA20）
+    v2_funding: bool = True          # 按历史真实资金费率计费
+    # 离场口径：dea = V2 原规则（15m 1.5×P_high 止损 / 4H DEA 穿零止盈）
+    #           v1  = 回到 V1（1.01×P_high 硬止损 / 5R 止盈 / 两根实体阳线 / 180 根）
+    v2_exit_mode: str = "dea"
+    v2_entry_style: str = "single"   # single = 只挂 P_high；two_lot = 0.95P + P_high（V1 口径）
     # D13：0 = 观察池/观察池1 无时限（需求"不限定 K 线数量"）。非 0 时从前高起算超时退回 IDLE，
     # 否则每个币整个历史只可能走一次状态机，成交密度被结构性压到 ~0.25 笔/币/年。
     state_timeout_bars: int = 0
+    # V2 的条件1 附加过滤（单独接到 v1 上验证）：最近 3 根收盘各自站上 EMA20，且 DIF/DEA 均 > 0
+    cond1_extra: bool = False
 
     # ---- 仓位与离场 (D23–D29) ----
     stop_buffer: float = 0.01
