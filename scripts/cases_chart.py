@@ -98,8 +98,10 @@ def draw_case(trade: pd.Series, cfg: Config, idx: int, trace: list | None = None
                label=f"前高 {p_high:.6g}")
     ax.axhline(trade["stop"], color="#c0392b", linestyle=":", linewidth=1.1,
                label=f"硬止损 {trade['stop']:.6g}")
-    ax.axhline(trade["tp"], color="#1e8449", linestyle=":", linewidth=1.1,
-               label=f"止盈 5R {trade['tp']:.6g}")
+    tp_val = trade["tp"]
+    if tp_val == tp_val and tp_val > 0:
+        ax.axhline(tp_val, color="#1e8449", linestyle=":", linewidth=1.1,
+                   label=f"止盈 5R {tp_val:.6g}")
     ax.axhline(0.95 * p_high, color="#8e44ad", linestyle=":", linewidth=0.8, alpha=0.7,
                label=f"95% 首仓 {0.95 * p_high:.6g}")
 
