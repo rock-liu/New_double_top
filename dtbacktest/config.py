@@ -60,6 +60,15 @@ class Config:
     # B3：入场要求 24h 成交额下限（USDT；0 = 关闭）
     min_qv24: float = 0.0
 
+    # ---- 策略 V3（docs/strategy-v3.md）----
+    v3_box_max_height: float = 0.25   # 箱体紧度上限 (top-bottom)/bottom
+    v3_touch_frac: float = 0.98       # "第二次摸到前高"的收盘阈值
+    v3_momentum_ratio: float = 0.80   # DIF/DEA 需 <= 前峰 80%
+    v3_stop_mult: float = 1.10        # 止损 = box_top × 1.10
+    v3_breakout_reset: float = 0.03   # 高出箱顶 3% 视为新一浪，重开箱体
+    v3_pullback_pct: float = 0.08     # 从箱顶回撤 8% 即算"有过回踩"
+    v3_min_target_r: float = 0.0      # 目标距离下限（0=关闭；实测 1.5 会更差，见 commit）
+
     # ---- 仓位与离场 (D23–D29) ----
     stop_buffer: float = 0.01
     tp_r: float = 5.0
