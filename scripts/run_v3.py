@@ -42,8 +42,8 @@ def main(argv=None) -> int:
         if tr:
             trades.extend(tr)
             stats.append(st)
-    print(f"cond1 {sum(x.cond1 for x in stats)} | 箱体成立 {sum(x.boxes for x in stats)} "
-          f"| 失效 {sum(x.invalid for x in stats)} | 成交 {len(trades)}", flush=True)
+    print(f"cond1 {sum(x.cond1 for x in stats)} | 成交 {sum(x.entries for x in stats)} "
+          f"| 无效 {sum(x.invalid for x in stats)}", flush=True)
     if not trades:
         print("无成交")
         return 0
@@ -74,7 +74,7 @@ def main(argv=None) -> int:
     rs = np.array([p["trade"].net_r for p in executed])
     exits = pd.Series([p["trade"].exit_reason for p in executed]).value_counts().to_dict()
     targets = [p["trade"] for p in executed if p["trade"].exit_reason == "target"]
-    box_pct = np.array([p["trade"].box_height_pct for p in executed])
+    box_pct = np.array([p["trade"].target_r for p in executed])
 
     print("\n=== 策略 V3 ===")
     print(f"成交 {len(rs)} 笔 | 胜率 {(rs > 0).mean():.1%} | 期望 {rs.mean():+.3f}R")

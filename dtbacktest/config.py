@@ -68,6 +68,8 @@ class Config:
     v3_breakout_reset: float = 0.03   # 高出箱顶 3% 视为新一浪，重开箱体
     v3_pullback_pct: float = 0.08     # 从箱顶回撤 8% 即算"有过回踩"
     v3_min_target_r: float = 0.0      # 目标距离下限（0=关闭；实测 1.5 会更差，见 commit）
+    v3_target_mult: float = 1.20      # 止盈 = 起涨点 × 1.2
+    v3_watch_bars: int = 0            # 首峰后观察上限（0=不限制；实测 50 根过滤会更差）
 
     # ---- 仓位与离场 (D23–D29) ----
     stop_buffer: float = 0.01

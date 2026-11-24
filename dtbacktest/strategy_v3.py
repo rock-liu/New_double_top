@@ -1,9 +1,7 @@
-"""策略 V3：箱体双顶 + 动能背离（docs/strategy-v3.md）。
+"""策略 V3（用户澄清版）：第二峰做空，止盈=起涨点×1.2，止损=首峰×1.2。
 
-与 v1/v2 的关键差别：
-- 先框出箱体（第一峰后的横向区间），紧度 ≤ 25%
-- 入场 = 第二次摸到箱体上沿（收盘 ≥ 98% box_top）+ DIF/DEA ≤ 前峰 80%
-- 止损 = box_top × 1.10，目标 = 拉升起点那根的 low
+没有箱体概念——参考图里的方框只是"要抓这类形态"的标注。
+五段结构：拉升 → 首峰 → 回踩 → 第二峰(≈首峰高, MACD 减弱) → 下跌。
 """
 from __future__ import annotations
 
@@ -15,7 +13,7 @@ import pandas as pd
 from . import indicators as ind
 from .config import Config
 
-IDLE, BOX = "IDLE", "BOX"
+IDLE, WATCH = "IDLE", "WATCH"
 
 
 @dataclass
@@ -23,8 +21,8 @@ class V3Trade:
     symbol: str
     ts_entry: pd.Timestamp
     entry: float
-    box_top: float
-    box_bottom: float
+    first_peak: float
+    pump_start: float
     stop: float
     target: float
     exit_ts: pd.Timestamp
@@ -36,13 +34,13 @@ class V3Trade:
     net_r: float
     holding_hours: float
     qv24: float
-    box_height_pct: float
+    target_r: float
 
 
 @dataclass
 class V3Stats:
     cond1: int = 0
-    boxes: int = 0
+    pullbacks: int = 0
     entries: int = 0
     invalid: int = 0
 
@@ -72,9 +70,8 @@ def detect_v3(
     low_min = ind.rolling_min_exclusive(lo, cfg.lookback)
 
     state = IDLE
-    pump_start = -1
-    box_top = float("nan")
-    box_bottom = float("nan")
+    pump_start = float("nan")
+    first_peak = float("nan")
     peak_idx = -1
     seen_pullback = False
     cooldown = -1
@@ -84,76 +81,53 @@ def detect_v3(
             continue
 
         if state == IDLE:
-            rising = ema[t] > ema[max(0, t - 20)]
-            if h[t] >= cfg.double_mult * low_min[t] and rising:
-                state = BOX
-                pump_start = t
-                box_top, box_bottom, peak_idx = h[t], lo[t], t
+            if h[t] >= cfg.double_mult * low_min[t] and ema[t] > ema[max(0, t - 20)]:
+                state = WATCH
+                pump_start = lo[t]          # 起涨点 = 触发那根的最低价
+                first_peak, peak_idx = h[t], t
                 seen_pullback = False
                 st.cond1 += 1
                 if trace is not None:
-                    trace.append({"i": t, "ts": ts[t], "kind": "cond1", "box_top": box_top})
+                    trace.append({"i": t, "ts": ts[t], "kind": "cond1", "first_peak": first_peak})
             continue
 
-        # ---- 箱体维护 ----
-        # box_top 冻结在第一峰；只有明显突破（+3%）才算新的一浪，重开箱体。
-        # 否则每次新高都把箱体撑大，25% 紧度永远不成立（实测 93% 的箱体这样失效）。
-        if h[t] > box_top * (1.0 + cfg.v3_breakout_reset):
-            box_top, box_bottom, peak_idx = h[t], lo[t], t
+        # WATCH：维护首峰；新高（+3%）视为新一浪，重置
+        # 退出条件：首峰起 50 根内没等到第二峰，或价格已跌破起涨点（结构破坏）
+        if t - peak_idx > cfg.v3_watch_bars or c[t] < pump_start:
+            state = IDLE
+            st.invalid += 1
+            continue
+        if h[t] > first_peak * (1.0 + cfg.v3_breakout_reset):
+            first_peak, peak_idx = h[t], t
             seen_pullback = False
             continue
-        box_bottom = min(box_bottom, lo[t])
-        # 回踩用箱体自身定义：从箱顶回撤 ≥8% 即算有过回踩。
-        # 原用"触及 EMA20"与 25% 紧度互斥——翻倍后 EMA20 离峰 20-30%，一回踩箱体就爆。
-        if lo[t] <= box_top * (1 - cfg.v3_pullback_pct):
+        if lo[t] <= first_peak * (1 - cfg.v3_pullback_pct):
             seen_pullback = True
-
-        if c[t] < box_bottom * 0.999:      # 收盘跌破箱底：形态失败
-            state = IDLE
-            st.invalid += 1
-            continue
-
-        height_pct = (box_top - box_bottom) / box_bottom
-        if height_pct > cfg.v3_box_max_height:
-            state = IDLE
-            st.invalid += 1
-            continue
-
         if not seen_pullback or t <= peak_idx:
             continue
 
-        # ---- 入场：第二次摸到箱体上沿 + 动能背离 ----
+        # 第二峰：收盘回到首峰 98% 附近 + MACD 明显减弱
         if (
-            c[t] >= cfg.v3_touch_frac * box_top
+            c[t] >= cfg.v3_touch_frac * first_peak
             and dif[t] <= cfg.v3_momentum_ratio * dif[peak_idx]
             and dea[t] <= cfg.v3_momentum_ratio * dea[peak_idx]
         ):
-            st.entries += 1
-            if trace is not None:
-                trace.append({"i": t, "ts": ts[t], "kind": "cond3", "box_top": box_top})
-            # 下一根开盘入场（本次收盘确认，避免未来函数）
             k0 = t + 1
             if k0 >= n:
                 continue
             entry = o[k0]
-            stop = box_top * cfg.v3_stop_mult
-            target = lo[pump_start] if pump_start >= 0 else entry * 0.5
-            if target >= entry:            # 起涨点在入场价之上：无意义，跳过
-                target = entry * 0.5
+            stop = first_peak * cfg.v3_stop_mult
+            target = pump_start * cfg.v3_target_mult
             D = stop - entry
-            if D <= 0:
-                state = IDLE
-                continue
-            # 盈亏比太差的形态直接放弃：起涨点离得太近，目标只有 1R 左右，扣成本必亏
-            if (entry - target) < cfg.v3_min_target_r * D:
+            if D <= 0 or target >= entry:
                 state = IDLE
                 st.invalid += 1
                 continue
 
             exit_i, exit_px, reason = k0, entry, "time"
             for k in range(k0, min(n, k0 + cfg.max_hold_bars + 1)):
-                if h[k] >= stop:
-                    exit_i, exit_px, reason = k, max(o[k], stop), "stop"
+                if c[k] > stop:              # 用户口径：收盘价大于 1.2×首峰才止损
+                    exit_i, exit_px, reason = k, c[k], "stop"
                     break
                 if lo[k] <= target:
                     exit_i, exit_px, reason = k, min(o[k], target), "target"
@@ -170,15 +144,15 @@ def detect_v3(
                 mask = (funding.index > ts[k0]) & (funding.index <= exit_ts)
                 fund_r = float(funding[mask].sum()) * entry / D
             out.append(V3Trade(
-                symbol=symbol, ts_entry=ts[k0], entry=entry, box_top=box_top,
-                box_bottom=box_bottom, stop=stop, target=target, exit_ts=exit_ts,
+                symbol=symbol, ts_entry=ts[k0], entry=entry, first_peak=first_peak,
+                pump_start=pump_start, stop=stop, target=target, exit_ts=exit_ts,
                 exit_price=exit_px, exit_reason=reason, gross_r=gross, fee_r=fee,
                 funding_r=fund_r, net_r=gross - fee + fund_r,
                 holding_hours=(exit_ts - ts[k0]).total_seconds() / 3600.0,
                 qv24=float(np.nansum(qv[max(0, k0 - 5): k0 + 1])),
-                box_height_pct=height_pct,
+                target_r=(entry - target) / D,
             ))
-            st.boxes += 1
+            st.entries += 1
             cooldown = exit_i + cfg.cooldown_bars
             state = IDLE
 
