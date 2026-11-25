@@ -20,6 +20,10 @@ from dtbacktest.config import Config
 plt.rcParams["font.sans-serif"] = ["Microsoft YaHei", "SimHei", "DejaVu Sans"]
 plt.rcParams["axes.unicode_minus"] = False
 
+# 配色：绿涨红跌（西方惯例）
+UP_COLOR = "#26a65b"
+DOWN_COLOR = "#d64545"
+
 OUT = store.ROOT / "out" / "cases_v3"
 PRE, POST = 70, 15
 
@@ -44,7 +48,7 @@ def draw(r: pd.Series, cfg: Config, idx: int) -> Path:
 
     for i, (_, b) in enumerate(w.iterrows()):
         up = b["close"] >= b["open"]
-        color = "#d64545" if up else "#2f9e6f"
+        color = UP_COLOR if up else DOWN_COLOR
         ax.vlines(i, b["low"], b["high"], color=color, linewidth=1.1, zorder=2)
         body_lo, body_hi = min(b["open"], b["close"]), max(b["open"], b["close"])
         if body_hi - body_lo <= 0:
@@ -85,7 +89,7 @@ def draw(r: pd.Series, cfg: Config, idx: int) -> Path:
     ax.legend(loc="upper left", fontsize=10, ncol=3, framealpha=0.92)
     ax.tick_params(labelsize=11)
 
-    colors = ["#d64545" if v >= 0 else "#2f9e6f" for v in hist]
+    colors = [UP_COLOR if v >= 0 else DOWN_COLOR for v in hist]
     ax2.bar(x, hist, color=colors, width=0.6, alpha=0.85)
     ax2.plot(x, dif, color="#111", linewidth=1.2, label="DIF")
     ax2.plot(x, dea, color="#e67e22", linewidth=1.2, label="DEA")
