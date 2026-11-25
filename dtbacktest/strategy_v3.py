@@ -109,7 +109,7 @@ def detect_v3(
 
         # 第二峰：收盘回到首峰 98% 附近 + MACD 明显减弱
         if (
-            c[t] >= cfg.v3_touch_frac * first_peak
+            cfg.v3_touch_frac * first_peak <= c[t] <= cfg.v3_peak_high * first_peak
             and dif[t] <= cfg.v3_momentum_ratio * dif[peak_idx]
             and dea[t] <= cfg.v3_momentum_ratio * dea[peak_idx]
         ):
@@ -127,8 +127,11 @@ def detect_v3(
 
             exit_i, exit_px, reason = k0, entry, "time"
             for k in range(k0, min(n, k0 + cfg.max_hold_bars + 1)):
-                if c[k] > stop:              # 用户口径：收盘价大于 1.2×首峰才止损
-                    exit_i, exit_px, reason = k, c[k], "stop"
+                hit_stop = (h[k] >= stop) if cfg.v3_stop_intrabar else (c[k] > stop)
+                if hit_stop:
+                    exit_i = k
+                    exit_px = max(o[k], stop) if cfg.v3_stop_intrabar else c[k]
+                    reason = "stop"
                     break
                 if lo[k] <= target:
                     exit_i, exit_px, reason = k, min(o[k], target), "target"

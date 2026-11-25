@@ -63,6 +63,8 @@ class Config:
     # ---- 策略 V3（docs/strategy-v3.md）----
     v3_box_max_height: float = 0.25   # 箱体紧度上限 (top-bottom)/bottom
     v3_touch_frac: float = 0.98       # "第二次摸到前高"的收盘阈值
+    v3_peak_high: float = 99.0        # 第二峰收盘相对首峰的上限（99=不设上限）
+    v3_stop_intrabar: bool = False    # False=收盘价>止损才平（用户口径）；True=盘中触及即平
     v3_momentum_ratio: float = 0.80   # DIF/DEA 需 <= 前峰 80%
     v3_stop_mult: float = 1.10        # 止损 = box_top × 1.10
     v3_breakout_reset: float = 0.03   # 高出箱顶 3% 视为新一浪，重开箱体
