@@ -93,7 +93,8 @@ def detect_v3(
 
         # WATCH：维护首峰；新高（+3%）视为新一浪，重置
         # 退出条件：首峰起 50 根内没等到第二峰，或价格已跌破起涨点（结构破坏）
-        if t - peak_idx > cfg.v3_watch_bars or c[t] < pump_start:
+        if ((cfg.v3_watch_bars and t - peak_idx > cfg.v3_watch_bars)
+                or c[t] < pump_start):
             state = IDLE
             st.invalid += 1
             continue
