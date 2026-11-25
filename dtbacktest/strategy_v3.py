@@ -106,7 +106,8 @@ def detect_v3(
             seen_pullback = False
             continue
         trough = min(trough, lo[t])
-        if lo[t] <= first_peak * (1 - cfg.v3_pullback_pct):
+        # v3.1：回踩 = 价格进入 EMA20 上下 20% 的带内（不再用"距首峰 8%"）
+        if abs(lo[t] - ema[t]) <= cfg.v3_ema_band * ema[t]:
             seen_pullback = True
         if not seen_pullback or t <= peak_idx:
             continue
@@ -125,7 +126,8 @@ def detect_v3(
                 continue
             entry = o[k0]
             stop = first_peak * cfg.v3_stop_mult
-            target = pump_start * cfg.v3_target_mult
+            # v3.1：止盈 = 至少 5R；若起涨点×1.2 更远则用它（取更低的价格）
+            target = min(entry - cfg.v3_min_rr * (stop - entry), pump_start * cfg.v3_target_mult)
             D = stop - entry
             if D <= 0 or target >= entry:
                 state = IDLE
