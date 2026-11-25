@@ -70,6 +70,7 @@ def detect_v3(
     low_min = ind.rolling_min_exclusive(lo, cfg.lookback)
 
     state = IDLE
+    trough = float("inf")
     pump_start = float("nan")
     first_peak = float("nan")
     peak_idx = -1
@@ -85,6 +86,7 @@ def detect_v3(
                 state = WATCH
                 pump_start = lo[t]          # 起涨点 = 触发那根的最低价
                 first_peak, peak_idx = h[t], t
+                trough = lo[t]
                 seen_pullback = False
                 st.cond1 += 1
                 if trace is not None:
@@ -100,8 +102,10 @@ def detect_v3(
             continue
         if h[t] > first_peak * (1.0 + cfg.v3_breakout_reset):
             first_peak, peak_idx = h[t], t
+            trough = lo[t]
             seen_pullback = False
             continue
+        trough = min(trough, lo[t])
         if lo[t] <= first_peak * (1 - cfg.v3_pullback_pct):
             seen_pullback = True
         if not seen_pullback or t <= peak_idx:
@@ -112,6 +116,9 @@ def detect_v3(
             cfg.v3_touch_frac * first_peak <= c[t] <= cfg.v3_peak_high * first_peak
             and dif[t] <= cfg.v3_momentum_ratio * dif[peak_idx]
             and dea[t] <= cfg.v3_momentum_ratio * dea[peak_idx]
+            and (cfg.v3_min_peak_gap <= 0 or t - peak_idx >= cfg.v3_min_peak_gap)
+            and (trough / first_peak) <= (1 - cfg.v3_min_pullback) + 1e-12
+            and qv[t] <= cfg.v3_vol_ratio * qv[peak_idx]
         ):
             k0 = t + 1
             if k0 >= n:

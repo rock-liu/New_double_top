@@ -65,6 +65,10 @@ class Config:
     v3_touch_frac: float = 0.98       # "第二次摸到前高"的收盘阈值
     v3_peak_high: float = 99.0        # 第二峰收盘相对首峰的上限（99=不设上限）
     v3_stop_intrabar: bool = False    # False=收盘价>止损才平（用户口径）；True=盘中触及即平
+    # 入场质量过滤（按编号依次添加）
+    v3_vol_ratio: float = 9.9         # 第二峰成交量 <= 首峰 × 该比例（9.9=关闭）
+    v3_min_pullback: float = 0.0      # 回踩深度下限（相对首峰，0=关闭）
+    v3_min_peak_gap: int = 0          # 两峰之间最少 K 线数（0=关闭）
     v3_momentum_ratio: float = 0.80   # DIF/DEA 需 <= 前峰 80%
     v3_stop_mult: float = 1.10        # 止损 = box_top × 1.10
     v3_breakout_reset: float = 0.03   # 高出箱顶 3% 视为新一浪，重开箱体
