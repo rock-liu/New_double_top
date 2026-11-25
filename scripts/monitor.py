@@ -31,7 +31,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SECRET = ROOT / "config.local.json"
 STATE = ROOT / "data" / "alerted.json"
 FAPI = "https://fapi.binance.com"
-LIMIT = 300
+LIMIT = 1000   # 4h × 1000 ≈ 166 天；300 根只有 50 天，很多形态在窗口开始前就起涨了
 
 
 def load_secret() -> dict:
@@ -160,11 +160,27 @@ def main(argv=None) -> int:
     while True:
         now = datetime.now(timezone.utc)
         sigs = scan(cfg)
-        fresh = [s for s in sigs if alerted.get(s["symbol"]) != s["bar"]]
+        fresh = []
+        for s in sigs:
+            prev = alerted.get(s["symbol"])
+            bar = s["bar"]
+            if isinstance(prev, dict):
+                # 同一形态连续多根都满足：20 小时内只推第一次，避免刷屏
+                try:
+                    last = datetime.fromisoformat(prev["at"])
+                    if (now - last).total_seconds() < 20 * 3600:
+                        continue
+                except Exception:  # noqa: BLE001
+                    pass
+                if prev.get("bar") == bar:
+                    continue
+            elif prev == bar:
+                continue
+            fresh.append(s)
         for s in fresh:
             try:
                 tg(token, chat, fmt(s))
-                alerted[s["symbol"]] = s["bar"]
+                alerted[s["symbol"]] = {"bar": s["bar"], "at": now.isoformat(timespec="seconds")}
                 print(f"[{now:%H:%M}] 已推送 {s['symbol']} @ {s['entry']:.6g}")
             except Exception as exc:  # noqa: BLE001
                 print(f"推送失败 {s['symbol']}: {exc}")
