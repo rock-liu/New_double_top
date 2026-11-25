@@ -10,3 +10,7 @@ __pycache__/
 .venv/
 *.egg-info/
 .DS_Store
+
+# 本地密钥（Telegram token 等），绝不入库
+config.local.json
+data/alerted.json
