@@ -124,6 +124,8 @@ def detect_v3(
             qv24 = float(np.nansum(qv[max(0, t - 5): t + 1]))
             if qv24 < cfg.v3_min_qv24:
                 continue          # V3 base（C2）：24h 成交额不足，不入场
+            if cfg.v3_max_pump_ratio > 0 and first_peak / pump_start > cfg.v3_max_pump_ratio:
+                continue          # V3.3：涨幅过大的形态（止损相对太窄）跳过
             k0 = t + 1
             if k0 >= n:
                 continue

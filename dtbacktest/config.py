@@ -70,14 +70,15 @@ class Config:
     v3_min_pullback: float = 0.0      # 回踩深度下限（相对首峰，0=关闭）
     v3_min_peak_gap: int = 0          # 两峰之间最少 K 线数（0=关闭）
     v3_momentum_ratio: float = 0.80   # DIF/DEA 需 <= 前峰 80%
-    v3_stop_mult: float = 1.10        # 止损 = box_top × 1.10
-    v3_breakout_reset: float = 0.03   # 高出箱顶 3% 视为新一浪，重开箱体
+    v3_stop_mult: float = 1.15        # V3.3：止损 = first_peak × 1.15
+    v3_breakout_reset: float = 0.03   # 高出首峰 3% 视为新一浪
     # ---- 策略 V3（docs/strategy-v3.2.md）：默认口径 = C2 ----
     double_mult: float = 1.5          # C2：1.5×（v3.0-base 原为 2.0）
     v3_pullback_pct: float = 0.08     # 回踩 = 距首峰回撤 >= 8%
     v3_ema_band: float = 0.20         # 仅用于诊断，不参与判定
     v3_min_qv24: float = 5e7          # 信号当根 24h 成交额下限（5000 万）
     v3_min_rr: float = 0.0            # 0 = 止盈用 pump_start×1.2（C2 口径）
+    v3_max_pump_ratio: float = 0.0    # 首峰/起涨点 上限（0=不限；V3.3 候选）
     v3_min_target_r: float = 0.0      # 目标距离下限（0=关闭；实测 1.5 会更差，见 commit）
     v3_target_mult: float = 1.20      # 止盈 = 起涨点 × 1.2
     v3_watch_bars: int = 0            # 首峰后观察上限（0=不限制；实测 50 根过滤会更差）
