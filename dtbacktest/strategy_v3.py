@@ -106,8 +106,8 @@ def detect_v3(
             seen_pullback = False
             continue
         trough = min(trough, lo[t])
-        # v3.1：回踩 = 价格进入 EMA20 上下 20% 的带内（不再用"距首峰 8%"）
-        if abs(lo[t] - ema[t]) <= cfg.v3_ema_band * ema[t]:
+        # V3 base（C2）：回踩 = 距首峰回撤 >= 8%
+        if lo[t] <= first_peak * (1 - cfg.v3_pullback_pct):
             seen_pullback = True
         if not seen_pullback or t <= peak_idx:
             continue
@@ -121,13 +121,18 @@ def detect_v3(
             and (trough / first_peak) <= (1 - cfg.v3_min_pullback) + 1e-12
             and qv[t] <= cfg.v3_vol_ratio * qv[peak_idx]
         ):
+            qv24 = float(np.nansum(qv[max(0, t - 5): t + 1]))
+            if qv24 < cfg.v3_min_qv24:
+                continue          # V3 base（C2）：24h 成交额不足，不入场
             k0 = t + 1
             if k0 >= n:
                 continue
             entry = o[k0]
             stop = first_peak * cfg.v3_stop_mult
-            # v3.1：止盈 = 至少 5R；若起涨点×1.2 更远则用它（取更低的价格）
-            target = min(entry - cfg.v3_min_rr * (stop - entry), pump_start * cfg.v3_target_mult)
+            # V3 base（C2）：止盈 = 起涨点 × 1.2
+            target = pump_start * cfg.v3_target_mult
+            if cfg.v3_min_rr > 0:
+                target = min(entry - cfg.v3_min_rr * (stop - entry), target)
             D = stop - entry
             if D <= 0 or target >= entry:
                 state = IDLE
