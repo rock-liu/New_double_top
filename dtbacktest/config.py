@@ -79,6 +79,7 @@ class Config:
     v3_min_qv24: float = 5e7          # 信号当根 24h 成交额下限（5000 万）
     v3_min_rr: float = 0.0            # 0 = 止盈用 pump_start×1.2（C2 口径）
     v3_max_pump_ratio: float = 0.0    # 首峰/起涨点 上限（0=不限；V3.3 候选）
+    v3_warn_frac: float = 0.90        # 提前预警：收盘达到首峰的 90% 即提醒
     v3_min_target_r: float = 0.0      # 目标距离下限（0=关闭；实测 1.5 会更差，见 commit）
     v3_target_mult: float = 1.20      # 止盈 = 起涨点 × 1.2
     v3_watch_bars: int = 0            # 首峰后观察上限（0=不限制；实测 50 根过滤会更差）

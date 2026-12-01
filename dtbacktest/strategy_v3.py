@@ -118,6 +118,29 @@ def detect_v3(
         if not seen_pullback or t <= peak_idx:
             continue
 
+        # 提前预警（V3.4-warn）：价格已接近首峰（默认 90%），但完整信号还没成立
+        signal_ready = (
+            cfg.v3_touch_frac * first_peak <= c[t] <= cfg.v3_peak_high * first_peak
+            and dif[t] <= cfg.v3_momentum_ratio * dif[peak_idx]
+            and dea[t] <= cfg.v3_momentum_ratio * dea[peak_idx]
+        )
+        if (
+            trace is not None
+            and t == n - 1
+            and c[t] >= cfg.v3_warn_frac * first_peak
+            and not signal_ready
+        ):
+            base_dif = dif[peak_idx] if dif[peak_idx] > 0 else float("nan")
+            base_dea = dea[peak_idx] if dea[peak_idx] > 0 else float("nan")
+            trace.append(dict(
+                kind="armed", ts=ts[t], first_peak=first_peak, pump_start=pump_start,
+                close=float(c[t]), peak_age=t - peak_idx,
+                dif_ratio=float(dif[t] / base_dif) if base_dif == base_dif else None,
+                dea_ratio=float(dea[t] / base_dea) if base_dea == base_dea else None,
+                gap_pct=float(c[t] / first_peak - 1),
+                qv24=float(np.nansum(qv[max(0, t - 5): t + 1])),
+            ))
+
         # 第二峰：收盘回到首峰 98% 附近 + MACD 明显减弱
         if (
             cfg.v3_touch_frac * first_peak <= c[t] <= cfg.v3_peak_high * first_peak

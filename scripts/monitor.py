@@ -108,7 +108,19 @@ def scan(cfg: Config):
                 continue
             trace = []
             detect_v3(bars, sym, cfg, trace=trace)
-            if not trace or trace[-1]["kind"] != "pending":
+            if not trace:
+                continue
+            last = trace[-1]
+            if last["kind"] == "armed":
+                # 提前预警：回到首峰 98% 但动能未衰减到位
+                observed = pd.Timestamp.now(tz="UTC")
+                yield dict(kind="warn", symbol=sym, bar=str(boundary), observed=observed.isoformat(),
+                           first_peak=last["first_peak"], pump_start=last["pump_start"],
+                           close=last["close"], gap_pct=last["gap_pct"],
+                           dif_ratio=last["dif_ratio"], dea_ratio=last["dea_ratio"],
+                           peak_age=last["peak_age"], qv24=last["qv24"])
+                continue
+            if last["kind"] != "pending":
                 continue
             event = trace[-1]
             stop = event["first_peak"] * cfg.v3_stop_mult
@@ -132,6 +144,20 @@ def scan(cfg: Config):
                              "paper_quote" if target < bid < stop and not already_hit else "missed")
         except (OSError, ValueError, KeyError) as exc:
             print(f"scan failed {sym}: {type(exc).__name__}", flush=True)
+
+
+def fmt_warn(s: dict) -> str:
+    stamp = pd.Timestamp(s["bar"]).tz_convert("Asia/Shanghai")
+    dif = f"{s['dif_ratio']*100:.0f}%" if s["dif_ratio"] is not None else "—"
+    dea = f"{s['dea_ratio']*100:.0f}%" if s["dea_ratio"] is not None else "—"
+    return (
+        f"⏳ V3.4 预警 | {s['symbol']}（条件3 未达标，勿入场）\n"
+        f"4H 收盘 {stamp:%m-%d %H:%M} 北京时间\n"
+        f"已回到首峰 {s['gap_pct']*100:+.1f}%（首峰 {s['first_peak']:.8g}）\n"
+        f"MACD 距首峰：DIF {dif} / DEA {dea}（需 ≤80%）\n"
+        f"首峰距今 {s['peak_age']} 根 ｜ 24H 成交额 {s['qv24']/1e6:.1f}M\n"
+        f"⚠️ 这只是预警，等正式信号再动手"
+    )
 
 
 def fmt(s: dict) -> str:
@@ -293,21 +319,28 @@ def main(argv=None) -> int:
         try:
             for signal in scan(cfg):
                 count += 1
-                record([signal], path)
+                is_warn = signal.get("kind") == "warn"
+                if not is_warn:
+                    record([signal], path)
                 if not verified:
                     continue
-                sym, bar = signal["symbol"], signal["bar"]
-                prev = alerted.get(sym)
+                sym = signal["symbol"]
+                key = f"{sym}:warn" if is_warn else sym
+                bar = signal["bar"]
+                prev = alerted.get(key)
                 if isinstance(prev, dict) and prev.get("bar") == bar and (
-                    prev.get("status") != "no_quote" or signal["status"] == "no_quote"
+                    is_warn or prev.get("status") != "no_quote" or signal["status"] == "no_quote"
                 ):
                     continue
                 try:
-                    tg(token, chat, fmt(signal))
+                    tg(token, chat, fmt_warn(signal) if is_warn else fmt(signal))
                 except (ValueError, OSError) as exc:
                     print(f"notify failed {sym}: {type(exc).__name__}", flush=True)
                     continue
-                alerted[sym] = {"bar": bar, "at": signal["observed"], "status": signal["status"]}
+                alerted[key] = {"bar": bar, "at": signal["observed"],
+                                "status": "warn" if is_warn else signal["status"]}
+                if is_warn:
+                    print(f"warn sent {sym}", flush=True)
                 pending = STATE.with_suffix(".tmp")
                 pending.write_text(json.dumps(alerted, ensure_ascii=False), encoding="utf-8")
                 pending.replace(STATE)
