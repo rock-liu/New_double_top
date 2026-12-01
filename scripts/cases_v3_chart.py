@@ -112,7 +112,8 @@ def draw(r: pd.Series, cfg: Config, idx: int) -> Path:
 
 def main() -> int:
     cfg = Config()
-    df = pd.read_csv(store.ROOT / "out" / "v3_trades.csv", parse_dates=["ts_entry", "exit_ts"])
+    src = sys.argv[1] if len(sys.argv) > 1 else "v3_trades.csv"
+    df = pd.read_csv(store.ROOT / "out" / src, parse_dates=["ts_entry", "exit_ts"])
     wins = df[df.exit_reason == "target"].sort_values("net_r", ascending=False)
     loses = df[df.exit_reason == "stop"].sort_values("net_r")
     pick = lambda p, n: p.iloc[[int(round(k * (len(p) - 1) / (n - 1))) for k in range(min(n, len(p)))]]  # noqa: E731

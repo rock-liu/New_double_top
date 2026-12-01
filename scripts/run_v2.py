@@ -68,7 +68,7 @@ def run_portfolio(trades, cfg, table, panel):
 
         risk = cfg.risk_amount(equity)
         pnl = t.net_r * risk
-        open_pos[t.symbol] = {"trade": t, "pnl": pnl, "exit_ts": t.exit_ts}
+        open_pos[t.symbol] = {"trade": t, "risk": risk, "pnl": pnl, "exit_ts": t.exit_ts}
 
     for sym in list(open_pos):
         p = open_pos.pop(sym)

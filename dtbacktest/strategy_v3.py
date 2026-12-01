@@ -5,7 +5,7 @@
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import numpy as np
 import pandas as pd
@@ -14,6 +14,12 @@ from . import indicators as ind
 from .config import Config
 
 IDLE, WATCH = "IDLE", "WATCH"
+
+
+def validation_config() -> Config:
+    base = Config()
+    return replace(base, double_mult=1.5, v3_max_pump_ratio=5.0,
+                   v3_stop_mult=1.15, v3_target_mult=1.2, maker_fee=base.taker_fee)
 
 
 @dataclass
@@ -128,7 +134,10 @@ def detect_v3(
                 continue          # V3.3：涨幅过大的形态（止损相对太窄）跳过
             k0 = t + 1
             if k0 >= n:
-                continue
+                if trace is not None:
+                    trace.append(dict(kind="pending", ts=ts[t], first_peak=first_peak,
+                                      pump_start=pump_start, qv24=qv24))
+                break
             entry = o[k0]
             stop = first_peak * cfg.v3_stop_mult
             # V3 base（C2）：止盈 = 起涨点 × 1.2
@@ -156,6 +165,10 @@ def detect_v3(
                     exit_i, exit_px, reason = k, c[k], "time"
                     break
 
+            else:
+                # An open position at the data boundary blocks later signals.
+                break
+
             exit_ts = ts[exit_i]
             gross = (entry - exit_px) / D
             fee = (entry * cfg.maker_fee + exit_px * cfg.taker_fee) / D
@@ -169,7 +182,7 @@ def detect_v3(
                 exit_price=exit_px, exit_reason=reason, gross_r=gross, fee_r=fee,
                 funding_r=fund_r, net_r=gross - fee + fund_r,
                 holding_hours=(exit_ts - ts[k0]).total_seconds() / 3600.0,
-                qv24=float(np.nansum(qv[max(0, k0 - 5): k0 + 1])),
+                qv24=qv24,
                 target_r=(entry - target) / D,
             ))
             st.entries += 1
