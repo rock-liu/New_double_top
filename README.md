@@ -3,7 +3,14 @@
 对币安山寨币的"4H 双顶做空"策略做离线回测，并按参考图的版式输出蒙特卡洛报告。
 需求原文见 `需求.txt`，决策登记表见 [docs/spec.md](docs/spec.md)，术语见 [GLOSSARY.md](GLOSSARY.md)。
 
-## 运行
+## 当前策略入口
+
+- 实时 Telegram 通知使用 V3.4。双击 [Start-Telegram-Monitor.bat](Start-Telegram-Monitor.bat) 启动本机计划任务。前台运行使用 `python -m scripts.monitor`，本地观察加 `--paper-only`。
+- V3.4 历史验证运行 `python -m scripts.validate_v34`，15M 执行对照运行 `python -m scripts.validate_v34_15m`。详见 [V3.4 规则](docs/strategy-v3.4.md)。
+- V3.5 风控与 V3.6 低二峰属于离线研究。已验证的结果见 [V3.5 报告](runs/v3.5/REPORT.md) 和 [V3.6 结论](docs/strategy-v3.6.md)。
+- 早期版本的研究脚本可在清理前的提交 `ed2022d` 中查看。下方 CLI 用于维护历史基线。
+
+## 历史基线 CLI
 
 用 bundled Python（3.12，带 numpy/pandas/pyarrow/pytest）：
 
