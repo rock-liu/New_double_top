@@ -61,6 +61,7 @@ def detect_v2(
     intraday: pd.DataFrame | None = None,
     funding: pd.Series | None = None,
     trace: list | None = None,
+    *, freeze_p2_anchor: bool = False,
 ) -> tuple[list[V2Trade], V2Stats]:
     """bars: 4H（index=ts, tz-aware UTC）；intraday: 15m；funding: 8h 费率。"""
     o = bars["open"].to_numpy("float64")
@@ -85,22 +86,21 @@ def detect_v2(
     if have15:
         # 注意：pandas 3 的 datetime64 可能不是纳秒精度（parquet 读回来常见 us），
         # 而 Timestamp.value 恒为纳秒。必须先统一到 ns，否则 searchsorted 会静默返回末尾。
-        i15_ns = pd.DatetimeIndex(intraday.index).as_unit("ns").asi8
+        i15_ns = (pd.DatetimeIndex(intraday.index) + pd.Timedelta(minutes=15)).as_unit("ns").asi8
         i15_c = intraday["close"].to_numpy("float64")
 
     def ev(i: int, **kw) -> None:
         if trace is not None:
             trace.append({"i": i, "ts": ts[i], **kw})
 
-    def exit_sim(i0: int, p_high: float):
+    def exit_sim(i0: int, p_high: float, t_begin):
         """从成交根 i0 起找离场。返回 (exit_ts, price, reason)。"""
         stop_px = cfg.v2_stop_mult * p_high
         horizon = min(n - 1, i0 + cfg.max_hold_bars)
-        t_begin = ts[i0]
         t_end = ts[horizon] + pd.Timedelta(hours=4)
 
         if have15:
-            left = int(np.searchsorted(i15_ns, t_begin.value))
+            left = int(np.searchsorted(i15_ns, t_begin.value, side="right"))
             right = int(np.searchsorted(i15_ns, t_end.value, side="right"))
             if right > left:
                 dea_at = {ts[k] + pd.Timedelta(hours=4): dea[k] for k in range(i0, horizon + 1)}
@@ -170,7 +170,7 @@ def detect_v2(
                 stats.timeout += 1
                 continue
             # B（用户确认）：创新高 → 刷新锚点并退回观察池，与 v1 一致
-            if h[t] > p_high:
+            if not freeze_p2_anchor and h[t] > p_high:
                 p_high, anchor = c[t], t
                 state = P1
                 expire = t + cfg.pool_lifetime_bars
@@ -204,7 +204,7 @@ def detect_v2(
             gate = (cfg.entry1_frac * p_high
                     if (cfg.v2_exit_mode == "v1" and cfg.v2_entry_style == "two_lot")
                     else p_high)
-            if h[t] >= gate and (cfg.v2_exit_mode != "dea" or dea[t] >= 0):
+            if h[t] >= gate and (cfg.v2_exit_mode != "dea" or dea[t-1] >= 0):
                 entry = max(o[t], p_high)
                 if cfg.v2_exit_mode == "v1":
                     stop_px = p_high * (1.0 + cfg.stop_buffer)
@@ -276,21 +276,28 @@ def detect_v2(
                     state = IDLE
                     continue
                 else:
-                    exit_ts, exit_px, reason = exit_sim(t, p_high)
+                    entered = ts[t]
+                    if have15:
+                        period = intraday.loc[entered:entered+pd.Timedelta(hours=4)-pd.Timedelta(minutes=15)]
+                        touches = period[period.high >= p_high]
+                        if len(touches):
+                            entered = touches.index[0]
+                            entry = max(touches.open.iloc[0], p_high)
+                    exit_ts, exit_px, reason = exit_sim(t, p_high, entered)
                     D = (cfg.v2_stop_mult - 1.0) * p_high
                 gross = (entry - exit_px) / D
                 fee = (entry * cfg.maker_fee + exit_px * cfg.taker_fee) / D
                 fund_r = 0.0
                 if funding is not None and len(funding):
-                    mask = (funding.index > ts[t]) & (funding.index <= exit_ts)
+                    mask = (funding.index > entered) & (funding.index <= exit_ts)
                     fund_r = float(funding[mask].sum()) * entry / D
                 out.append(
                     V2Trade(
-                        symbol=symbol, i_entry=t, ts_entry=ts[t], entry=entry, p_high=p_high,
+                        symbol=symbol, i_entry=t, ts_entry=entered, entry=entry, p_high=p_high,
                         stop=cfg.v2_stop_mult * p_high, exit_ts=exit_ts, exit_price=exit_px,
                         exit_reason=reason, gross_r=gross, fee_r=fee, funding_r=fund_r,
                         net_r=gross - fee + fund_r,
-                        holding_hours=(exit_ts - ts[t]).total_seconds() / 3600.0,
+                        holding_hours=(exit_ts - entered).total_seconds() / 3600.0,
                         qv24=float(np.nansum(qv[max(0, t - 5): t + 1])),
                     )
                 )

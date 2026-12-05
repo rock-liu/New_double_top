@@ -3,6 +3,8 @@
 对币安山寨币的"4H 双顶做空"策略做离线回测，并按参考图的版式输出蒙特卡洛报告。
 需求原文见 `需求.txt`，决策登记表见 [docs/spec.md](docs/spec.md)，术语见 [GLOSSARY.md](GLOSSARY.md)。
 
+历版历史数据重测、蒙特卡洛分布与限制见[统一验证报告](docs/conclusion.md)。复跑命令为 `python -m scripts.version_audit`。
+
 ## 当前策略入口
 
 - 实时 Telegram 通知使用 V3.4。双击 [Start-Telegram-Monitor.bat](Start-Telegram-Monitor.bat) 启动本机计划任务。前台运行使用 `python -m scripts.monitor`，本地观察加 `--paper-only`。

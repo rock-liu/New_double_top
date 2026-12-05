@@ -43,7 +43,7 @@ def load(group, fetch):
             if w.isin(bars.index).all()]
 
 
-def replay(t, bars, funding, delayed, fast_stop, cfg):
+def replay(t, bars, funding, delayed, fast_stop, cfg, *, details=False):
     start = t.ts_entry
     at = start
     if delayed:
@@ -78,6 +78,8 @@ def replay(t, bars, funding, delayed, fast_stop, cfg):
     D = t.stop-entry
     fund = funding[(funding.index > at) & (funding.index <= exit_at)].sum() if len(funding) else 0.
     net = (entry-exit_price-(cfg.taker_fee+SLIP)*(entry+exit_price)+fund*entry)/D
+    if details:
+        return (at, exit_at + STEP if reason == "target" else exit_at, net, D/entry), reason
     return net, reason
 
 

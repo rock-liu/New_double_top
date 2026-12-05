@@ -57,6 +57,7 @@ def detect_v3(
     cfg: Config,
     funding: pd.Series | None = None,
     trace: list | None = None,
+    *, ema_pullback: bool = False,
 ) -> tuple[list[V3Trade], V3Stats]:
     o = bars["open"].to_numpy("float64")
     h = bars["high"].to_numpy("float64")
@@ -113,7 +114,9 @@ def detect_v3(
             continue
         trough = min(trough, lo[t])
         # V3 base（C2）：回踩 = 距首峰回撤 >= 8%
-        if lo[t] <= first_peak * (1 - cfg.v3_pullback_pct):
+        touched = (abs(lo[t] - ema[t]) <= cfg.v3_ema_band * ema[t] if ema_pullback
+                   else lo[t] <= first_peak * (1 - cfg.v3_pullback_pct))
+        if touched:
             seen_pullback = True
         if not seen_pullback or t <= peak_idx:
             continue
