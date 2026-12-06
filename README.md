@@ -3,7 +3,7 @@
 对币安山寨币的"4H 双顶做空"策略做离线回测，并按参考图的版式输出蒙特卡洛报告。
 需求原文见 `需求.txt`，决策登记表见 [docs/spec.md](docs/spec.md)，术语见 [GLOSSARY.md](GLOSSARY.md)。
 
-历版历史数据重测、蒙特卡洛分布与限制见[统一验证报告](docs/conclusion.md)。复跑命令为 `python -m scripts.version_audit`。
+V1.0 至 V3.7 的策略规则、版本变化及蒙特卡洛结果见[历版策略总览](docs/conclusion.md)。复跑命令为 `python -m scripts.version_audit`。
 
 ## 当前策略入口
 
