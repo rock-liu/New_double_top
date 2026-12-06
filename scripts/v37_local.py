@@ -44,7 +44,7 @@ def simulate_exit(o,h,l,stamps,funding,i,stop,neckline,target):
     return None
 
 
-def replay(symbol, tape, funding):
+def replay(symbol, tape, funding, *, max_peak_gap=None, include_baseline=True):
     bars = tape.resample("4h").agg(dict(open="first", high="max", low="min", close="last",
                                         quote_volume="sum", volume="count"))
     bars = bars[bars.volume == 16]
@@ -65,11 +65,14 @@ def replay(symbol, tape, funding):
         anchor = low50.iloc[k]
         target = 1.05*anchor
         peak = bars.high.iloc[k]
+        peak_bar = k
         pump = bars.index[k]
         # A subsequent completed 4H candle must overlap the EMA band.
         j = k+1
         while j<len(bars) and not (bars.low.iloc[j]<=1.1*ema.iloc[j] and bars.high.iloc[j]>=.9*ema.iloc[j]):
-            peak = max(peak,bars.high.iloc[j])
+            if bars.high.iloc[j] > peak:
+                peak = bars.high.iloc[j]
+                peak_bar = j
             j += 1
         if j == len(bars):
             break
@@ -82,9 +85,12 @@ def replay(symbol, tape, funding):
         if i==len(o):
             break
         top = h[i]
+        top_index = i
         limit = min(i+96,len(o))
         while i<limit:
-            top = max(top,h[i])
+            if h[i] > top:
+                top = h[i]
+                top_index = i
             if c[i]>1.03*peak or c[i]<.98*peak:
                 break
             i += 1
@@ -97,6 +103,10 @@ def replay(symbol, tape, funding):
         cursor = i+1
         if i==len(o):
             break
+        peak_index = 16*peak_bar + int(np.argmax(h[16*peak_bar:16*(peak_bar+1)]))
+        peak_gap = stamps[top_index] - stamps[peak_index]
+        if max_peak_gap is not None and peak_gap > max_peak_gap:
+            continue
         entry,stop = o[i],1.03*top
         if not target<neckline<entry<stop:
             continue
@@ -107,8 +117,11 @@ def replay(symbol, tape, funding):
         s,first,price,reason,net = result
         rows.append(dict(symbol=symbol,pump=pump,pullback=bars.index[j],entry_time=stamps[i],
                          exit_time=stamps[s],entry=entry,stop=stop,peak=peak,tp1=neckline,
-                         tp2=target,tp1_time=first,exit_price=price,reason=reason,net_r=net))
+                         tp2=target,peak_time=stamps[peak_index],second_peak_time=stamps[top_index],
+                         peak_gap_hours=peak_gap / pd.Timedelta(hours=1),tp1_time=first,exit_price=price,reason=reason,net_r=net))
         cursor=s+1
+    if not include_baseline:
+        return rows, [], censored
     baseline,_ = detect_v3(bars,symbol,CFG,funding)
     old = [dict(symbol=symbol,entry_time=t.ts_entry,exit_time=t.exit_ts,
                 net_r=t.net_r-.001*(t.entry+t.exit_price)/(t.stop-t.entry)) for t in baseline]
