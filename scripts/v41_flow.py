@@ -11,7 +11,7 @@ def votes(series, end):
     x = series.reindex(stamps).to_numpy(dtype=float)
     if not np.isfinite(x).all() or (x < 0).any():
         return None
-    return float(x[-1]), int(sum(x[1:] > 1)), int(sum(x[:-1] > 1))
+    return float(x[-1]), int(sum(x[1:] > 1)), int(sum(x[:-1] > 1)), float(x[-2])
 
 
 def sample(t):
@@ -28,9 +28,9 @@ def sample(t):
 def report():
     d = pd.read_csv(OUT/"features-joined.csv", parse_dates=["entry", "exit", "asof"])
     observations = [sample(t) for t in d.itertuples()]
-    d[["last", "hour", "earlier"]] = pd.DataFrame(
-        [v or (np.nan,)*3 for v in observations], index=d.index)
-    d[["symbol","entry","asof","last","hour","earlier"]].to_csv(OUT/"flow-input.csv",index=False)
+    d[["last", "hour", "earlier", "previous"]] = pd.DataFrame(
+        [v or (np.nan,)*4 for v in observations], index=d.index)
+    d[["symbol","entry","asof","last","hour","earlier","previous"]].to_csv(OUT/"flow-input.csv",index=False)
     d = d.dropna(subset=["hour","taker","oi","rate"])
     assert np.allclose(d["last"], d.taker)
     paths = read_run("history")
@@ -41,7 +41,8 @@ def report():
     results = []
     for label, mask in {"matched":d.hour.notna(), "last":last, "hour":hour,
                         "both":last & hour, "last_only":last & ~hour,
-                        "earlier":d.earlier>=7}.items():
+                        "earlier":d.earlier>=7, "previous":d.previous>1,
+                        "adjacent":last & (d.previous>1)}.items():
         for outside in (False, True):
             g = d[mask & (~d.month.eq("2025-10") if outside else True)]
             a = allocate(g,10)
@@ -51,10 +52,10 @@ def report():
             mc = measure(a)["touch_25pct"] if len(a)>=100 and a.r.mean()>0 else np.nan
             results.append(dict(label=label, outside=outside, candidates=len(g), **describe(a),
                                 ret=a.balance.iloc[-1]/10000-1, dd=dd, hit25=floor<=2500,
-                                stress=stress.balance.iloc[-1]/10000-1, mc25=mc, fast=a.fast.mean()))
+                                stress_mean=stress.net.mean(), stress=stress.balance.iloc[-1]/10000-1, mc25=mc, fast=a.fast.mean()))
     summary = pd.DataFrame(results)
     summary.to_csv(OUT/"flow-study.csv",index=False)
-    print(summary[["label","outside","candidates","n","mean","lo","hi","ret","dd","stress","mc25"]]
+    print(summary[["label","outside","candidates","n","mean","lo","hi","ret","dd","stress_mean","stress","mc25"]]
           .round(4).to_string(index=False))
 
 
