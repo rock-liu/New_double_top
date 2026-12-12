@@ -1,0 +1,80 @@
+{
+  "version": "3.8.0",
+  "start": "2022-11-01 00:00:00+00:00",
+  "end": "2026-10-31 00:00:00+00:00",
+  "split": "2025-11-01 00:00:00+00:00",
+  "rules": {
+    "V3.7": {
+      "floor": 0.98,
+      "mode": "legacy",
+      "momentum": "off",
+      "retry": false
+    },
+    "zone90": {
+      "floor": 0.9,
+      "mode": "single",
+      "momentum": "off",
+      "retry": false
+    },
+    "two": {
+      "floor": 0.9,
+      "mode": "two",
+      "momentum": "off",
+      "retry": false
+    },
+    "break": {
+      "floor": 0.9,
+      "mode": "break",
+      "momentum": "off",
+      "retry": false
+    },
+    "hour": {
+      "floor": 0.9,
+      "mode": "hour",
+      "momentum": "bear",
+      "retry": false
+    },
+    "dif4": {
+      "floor": 0.9,
+      "mode": "break",
+      "momentum": "dif4",
+      "retry": false
+    },
+    "hist4": {
+      "floor": 0.9,
+      "mode": "break",
+      "momentum": "hist4",
+      "retry": false
+    },
+    "floor95": {
+      "floor": 0.95,
+      "mode": "break",
+      "momentum": "bear",
+      "retry": false
+    },
+    "floor93": {
+      "floor": 0.93,
+      "mode": "break",
+      "momentum": "bear",
+      "retry": false
+    },
+    "floor92": {
+      "floor": 0.92,
+      "mode": "break",
+      "momentum": "bear",
+      "retry": false
+    },
+    "retry": {
+      "floor": 0.9,
+      "mode": "break",
+      "momentum": "bear",
+      "retry": true
+    },
+    "V3.8": {
+      "floor": 0.9,
+      "mode": "break",
+      "momentum": "bear",
+      "retry": false
+    }
+  }
+}

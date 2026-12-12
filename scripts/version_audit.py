@@ -171,11 +171,11 @@ def account(rows,version,table):
     return pd.DataFrame(ledger,columns=["entry","exit","symbol","r","risk","balance","factor"])
 
 
-def measure(d):
+def measure(d, months=MONTHS):
     # Store each month's close, high, low and internal drawdown in log equity.
     blocks=[]
     month=d.exit.dt.strftime("%Y-%m")
-    for m in MONTHS:
+    for m in months:
         path=np.r_[0.,np.log(d.loc[month==m,"factor"]).cumsum()]
         blocks.append((path[-1],path.max(),path.min(),(np.maximum.accumulate(path)-path).max()))
     sample=np.random.default_rng(42).integers(0,len(blocks),(10000,len(blocks)))
