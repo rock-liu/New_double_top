@@ -34,7 +34,13 @@ class Loader:
         until = first+pd.offsets.MonthBegin(1)
         if month not in self.months:
             live = self.cutoff is not None and until>self.cutoff
-            self.months[month] = None if live else minute(sym,month)
+            try:
+                self.months[month] = None if live else minute(sym,month)
+            except Exception:
+                if self.cutoff is None:
+                    raise
+                # Monthly archive publication may lag the first paper run.
+                self.months[month] = None
             try:
                 rates = {} if live else funding(sym,month)
             except Exception:

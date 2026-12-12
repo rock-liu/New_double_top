@@ -22,7 +22,7 @@ def read_run(key):
     return data
 
 
-def account(group,stress=False):
+def account(group,stress=False,fraction=None):
     queue, ledger, active = [],[],set()
     balance = opening = CFG.initial_capital
     day, losses, halt = None,0,False
@@ -51,7 +51,7 @@ def account(group,stress=False):
         if universe.base_asset(t.symbol) in universe.excluded_bases(t.entry,TABLE):
             continue
         capacity = max(0.,5*balance-sum(x[4] for x in queue))
-        risk = min(CFG.risk_amount(balance),capacity*t.dist)
+        risk = min(CFG.risk_amount(balance) if fraction is None else fraction*balance,capacity*t.dist)
         if risk<=0:
             continue
         heapq.heappush(queue,(t.exit,t.symbol,t.Index,risk,risk/t.dist))
@@ -92,9 +92,9 @@ def describe(d):
                 winner_mae90=d.mae[r>0].quantile(.90))
 
 
-def summarize(g,begin,end):
-    d = account(g)
-    stress = account(g,True)
+def summarize(g,begin,end,fraction=None):
+    d = account(g,fraction=fraction)
+    stress = account(g,True,fraction)
     row = describe(d)
     if d.empty:
         return row,d
@@ -105,7 +105,7 @@ def summarize(g,begin,end):
         mc = measure(d,months)["touch_25pct"]
     row.update(roi=d.balance.iloc[-1]/10000-1,dd=drawdown(np.r_[10000,d.balance]),
                dd_minute=mtm,hit25=int(floor<=2500),mc25=mc,
-               stress_n=len(stress),stress_mean=stress.net.mean(),
+               stress_n=len(stress),stress_mean=stress.net.mean(),same_trades_stress=d.stress.mean(),
                stress_roi=stress.balance.iloc[-1]/10000-1)
     return row,d
 
@@ -126,9 +126,17 @@ def report(key):
     move = prior.map(btc)/((prior-pd.Timedelta(days=30)).map(btc))-1
     data["regime"] = np.select([move.isna(),move>.10,move<-.10],["na","up","down"],default="flat")
     data.drop(columns="path").to_csv(OUT/f"signals-{key}.csv",index=False)
-    summary,ledger,panels = [],[],[]
+    summary,ledger,panels,diagnosis,small,monthly = [],[],[],[],[],[]
     for label,g in data[data.exit.notna()].groupby("version"):
+        extra,lower = summarize(g,begin,end,.005)
+        diagnosis.append(dict(version=label,raw_n=len(g),raw_mean=g.r.mean(),**extra))
+        if len(lower):
+            small.append(lower.drop(columns="path"))
         row,d = summarize(g,begin,end)
+        for source,frame in [("signals",g),("account",d),("risk005",lower)]:
+            for month,part in frame.groupby(frame.entry.dt.strftime("%Y-%m")):
+                monthly.append(dict(version=label,source=source,month=month,n=len(part),
+                                    total_r=part.r.sum(),mean_r=part.r.mean()))
         summary.append(dict(version=label,**row))
         if d.empty:
             continue
@@ -136,6 +144,9 @@ def report(key):
         for panel,values in [("year",d.entry.dt.year),("regime",d.regime),("symbol",d.symbol)]:
             for value,part in d.groupby(values):
                 panels.append(dict(version=label,panel=panel,value=value,**describe(part)))
+    pd.DataFrame(monthly).to_csv(OUT/f"monthly-{key}.csv",index=False)
+    pd.concat(small).to_csv(OUT/f"risk005-ledger-{key}.csv",index=False)
+    pd.DataFrame(diagnosis).to_csv(OUT/f"risk005-{key}.csv",index=False)
     pd.concat(ledger).to_csv(OUT/f"ledger-{key}.csv",index=False)
     pd.DataFrame(panels).to_csv(OUT/f"groups-{key}.csv",index=False)
     frame = pd.DataFrame(summary)

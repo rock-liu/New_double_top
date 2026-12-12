@@ -71,3 +71,14 @@ def test_minute_drawdown_and_capacity():
     d = account(pd.DataFrame(rows))
     assert d.risk.sum()==500 and len(d)==3
     assert minute_dd(d,T,T+3*MIN)[0]==pytest.approx(.05)
+
+
+def test_no_approval_on_missing_evidence():
+    from scripts.v4_forward import check
+    d = dict(n=350,mean=.16,lo=.01,dd_minute=.24,stress_mean=.001,mc25=.009)
+    assert all(check(d,d,True,True).values())
+    assert not all(check(d,{},True,True).values())
+    assert not all(check(d,dict(d,n=99),True,True).values())
+    assert not all(check(d,d,False,True).values())
+    assert not all(check(d,d,True,False).values())
+    assert not all(check(d,dict(d,mc25=np.nan),True,True).values())
