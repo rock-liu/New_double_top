@@ -1,7 +1,7 @@
 {
   "start": "2026-12-12 08:00:00+00:00",
   "variant": "primary",
-  "sha256": "803a96fc4caa4d09eaffb5529d09fe4d554a64f43fd325c3c5a8799f906339bc",
+  "sha256": "817dc587b5b10d2bf72c6a9734fe773f2ef1c9952f0068dfd887f2f0cfc7b595",
   "symbols": [
     "0GUSDT",
     "1000000MOGUSDT",
@@ -524,5 +524,6 @@
     "\u6211\u8e0f\u9a6c\u6765\u4e86USDT",
     "\u725b\u6765USDT",
     "\u9f99\u867eUSDT"
-  ]
+  ],
+  "v40_original_sha256": "803a96fc4caa4d09eaffb5529d09fe4d554a64f43fd325c3c5a8799f906339bc"
 }
