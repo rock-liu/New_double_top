@@ -1,0 +1,5 @@
+model,start,candidates,eligible,excluded,overlap_loss,upper_bound,shortfall
+control,entry,374,366,8,94,272,28
+control,placed,374,366,8,97,269,31
+strict,entry,374,366,8,94,272,28
+strict,placed,374,366,8,97,269,31
