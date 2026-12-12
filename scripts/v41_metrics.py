@@ -5,6 +5,7 @@ from urllib.parse import quote
 import pandas as pd
 from dtbacktest import store
 from scripts.v4_failure_audit import DEST
+from scripts.v4_data import CACHE as V4_CACHE, funding, public
 
 CACHE=store.CACHE_DIR/"v41"
 OUT=store.ROOT/"runs/v41"
@@ -32,6 +33,14 @@ def times(t):
 def main():
     CACHE.mkdir(exist_ok=True)
     OUT.mkdir(exist_ok=True,parents=True)
+    for sym,month in [("PEOPLEUSDT","2024-05"),("RLCUSDT","2022-11")]:
+        funding(sym,month)
+    for sym in ["FIGHTUSDT","TAGUSDT"]:
+        file=V4_CACHE/(sym+"-dec-sample.csv")
+        if not file.exists():
+            rows=public("fundingRate",symbol=sym,startTime=pd.Timestamp("2026-12-01",tz="UTC").value//10**6,
+                        endTime=pd.Timestamp("2026-12-12 04:00",tz="UTC").value//10**6,limit=1000)
+            pd.DataFrame(rows).to_csv(file,index=False)
     d=pd.concat([pd.read_csv(DEST/f,parse_dates=["entry"]) for f in ["features.csv","recent.csv"]])
     keys=sorted({(r.symbol,t.date()) for r in d.itertuples() for t in times(r.entry)})
     with ThreadPoolExecutor(6) as pool:
