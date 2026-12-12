@@ -1,5 +1,7 @@
 # dtbacktest — 4H 双顶做空：回测与蒙特卡洛
 
+最新研究见 [V4.0 分钟成交审计及前向模拟](docs/strategy-v4.0.md)。九组均未通过实盘验收。另见 [V3.8 研究](docs/strategy-v3.8.md)。
+
 对币安山寨币的"4H 双顶做空"策略做离线回测，并按参考图的版式输出蒙特卡洛报告。
 需求原文见 `需求.txt`，决策登记表见 [docs/spec.md](docs/spec.md)，术语见 [GLOSSARY.md](GLOSSARY.md)。
 
