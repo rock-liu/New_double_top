@@ -22,3 +22,23 @@ def test_second_cancelled_by_breakeven_even_after_exact_touch():
     p.step(t+MIN,[95.,100.,88.,89.])
     assert not p.pending and p.be_time==t+2*MIN
     assert p.step(t+2*MIN,[90.,101.,89.,96.])["second"] is None
+
+
+def test_unfilled_does_not_trigger_20_bar_cooldown():
+    from types import SimpleNamespace
+    from scripts.v41_reserve import offers
+    n = 100
+    idx = pd.date_range("2025-01-01",periods=n,freq="4h",tz="UTC")
+    m = SimpleNamespace(bars=pd.DataFrame({"quote_volume":np.ones(n)},index=idx),
+                        c=np.full(n,94.),l=np.full(n,90.),h=np.full(n,95.),
+                        dif=np.zeros(n),dea=np.zeros(n),ema=np.full(n,94.),
+                        triggers=np.array([85]))
+    m.c[85],m.h[85] = 100.,110.
+    def simulate(m,symbol,t,anchor):
+        if t==88:
+            return None
+        return SimpleNamespace(anchor=idx[anchor],first=95.,exit=idx[t]+MIN)
+    seen = set()
+    orders = list(offers(m,"X",None,seen,simulate))
+    assert [x["placed"] for x in orders]==[idx[88],idx[89]]
+    assert seen=={("X",idx[89])}

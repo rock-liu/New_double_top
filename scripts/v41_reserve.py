@@ -9,7 +9,7 @@ from scripts.v41_metrics import OUT, CACHE
 from scripts.v4_failure_audit import allocate, read_run, describe, minute_dd, START, END, measure
 
 
-def offers(m, symbol, fills, seen):
+def offers(m, symbol, fills, seen, execute=None):
     """Follow the frozen state machine. Use cached exits only for signal cooldown."""
     state, t, deadline = "idle", 85, 0
     q = m.bars.quote_volume.to_numpy()
@@ -31,13 +31,14 @@ def offers(m, symbol, fills, seen):
                 yield dict(symbol=symbol, placed=ts, priority=m.c[t-1]/m.c[t-7]-1,
                            limit=.95*peak, previous_close=m.c[t-1])
             if m.h[t] >= .95*peak:
-                fill = fills[key]
-                assert key not in seen and fill.anchor==m.bars.index[anchor]
-                assert np.isclose(fill.first, .95*peak, atol=0, rtol=1e-10)
-                seen.add(key)
-                t = m.bars.index.get_loc((fill.exit-MIN).floor("4h"))+21
-                state = "idle"
-                continue
+                fill = fills[key] if execute is None else execute(m,symbol,t,anchor)
+                if fill is not None:
+                    assert key not in seen and fill.anchor==m.bars.index[anchor]
+                    assert np.isclose(fill.first, .95*peak, atol=0, rtol=1e-10)
+                    seen.add(key)
+                    t = m.bars.index.get_loc((fill.exit-MIN).floor("4h"))+21
+                    state = "idle"
+                    continue
         if m.h[t] > m.h[anchor]:
             anchor, state = t, "watch"
         elif state=="watch" and m.l[t]<=1.1*m.ema[t]:
