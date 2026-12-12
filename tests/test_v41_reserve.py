@@ -1,5 +1,21 @@
 import pandas as pd
-from scripts.v41_reserve import reserve, FOUR, MIN
+import pytest
+from scripts.v41_reserve import reserve, nearest, FOUR, MIN
+
+
+def test_nearest_before_touch_and_symbol_tie_break():
+    t = pd.Timestamp("2025-01-01",tz="UTC")
+    orders = pd.DataFrame([dict(symbol=f"TEST{i:02d}USDT", placed=t, priority=i,
+                                previous_close=10., limit=11., entry=pd.NaT, exit=pd.NaT)
+                           for i in range(12)])
+    orders.loc[11,["limit","previous_close"]] = [102.,100.]
+    orders.loc[10,["limit","previous_close"]] = [1.5,1.]
+    ranked = nearest(orders)
+    _, sent = reserve(ranked)
+    assert sent == [11]+list(range(9))
+    orders.loc[1,"limit"] = 10.
+    with pytest.raises(ValueError):
+        nearest(orders)
 
 
 def test_untouched_orders_block_later_fills_without_changing_priority():
