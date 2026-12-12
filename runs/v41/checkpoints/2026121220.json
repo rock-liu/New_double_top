@@ -1,0 +1,15 @@
+{
+  "begin": "2026-12-12 16:00:00+00:00",
+  "cutoff": "2026-12-12 20:00:00+00:00",
+  "errors": [],
+  "closed": 0,
+  "executed": 0,
+  "live_orders": false,
+  "symbols": 521,
+  "paper_blocks": 1,
+  "price_digest": "5302862afa3e68379f498f0ce37688f0eca127abd4eb61eff5bc4c488e2c114b",
+  "strategy_digest": "b34fcfff327291fe5730ff0d944624728d8a985c1f36c890c53ee3dceab6e4aa",
+  "ledger_digest": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+  "reviewed_at": "2026-12-12 23:46:30.410189+00:00",
+  "new_blocks": 1
+}
