@@ -1,0 +1,16 @@
+group,kind,n,mismatch,missing,empty,unreached,touch,cross,opened_beyond,market
+all,first,374,0,0,0,0,2,370,2,0
+all,second,158,0,0,0,0,12,146,0,0
+all,stop,305,0,0,0,0,0,0,0,305
+all,time,8,0,0,0,0,0,0,0,8
+all,tp,61,0,0,0,0,0,61,0,0
+original,first,245,0,0,0,0,1,243,1,0
+original,second,115,0,0,0,0,4,111,0,0
+original,stop,209,0,0,0,0,0,0,0,209
+original,time,1,0,0,0,0,0,0,0,1
+original,tp,35,0,0,0,0,0,35,0,0
+reserved,first,110,0,0,0,0,0,109,1,0
+reserved,second,50,0,0,0,0,0,50,0,0
+reserved,stop,94,0,0,0,0,0,0,0,94
+reserved,time,1,0,0,0,0,0,0,0,1
+reserved,tp,15,0,0,0,0,0,15,0,0
