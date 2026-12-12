@@ -33,18 +33,24 @@ def report():
     d[["symbol","entry","asof","last","hour","earlier","previous"]].to_csv(OUT/"flow-input.csv",index=False)
     d = d.dropna(subset=["hour","taker","oi","rate"])
     assert np.allclose(d["last"], d.taker)
+    last, hour = d.taker > 1, d.hour >= 7
+    compare(d, {"matched":d.hour.notna(), "last":last, "hour":hour,
+                        "both":last & hour, "last_only":last & ~hour,
+                        "earlier":d.earlier>=7, "previous":d.previous>1,
+                        "adjacent":last & (d.previous>1)}, "flow")
+
+
+def compare(d, masks, name):
+    for mask in masks.values():
+        assert mask.index.equals(d.index) and not mask.isna().any()
     paths = read_run("history")
     paths = paths[(paths.version=="primary") & paths.entry.notna()]
     d = d.merge(paths[["symbol","entry","path"]],on=["symbol","entry"],how="left",validate="1:1")
     assert d.path.notna().all()
-    last, hour = d.taker > 1, d.hour >= 7
     results = []
-    for label, mask in {"matched":d.hour.notna(), "last":last, "hour":hour,
-                        "both":last & hour, "last_only":last & ~hour,
-                        "earlier":d.earlier>=7, "previous":d.previous>1,
-                        "adjacent":last & (d.previous>1)}.items():
+    for label, mask in masks.items():
         for outside in (False, True):
-            g = d[mask & (~d.month.eq("2025-10") if outside else True)]
+            g = d[mask.to_numpy(dtype=bool) & (~d.month.eq("2025-10") if outside else True)]
             a = allocate(g,10)
             stress = allocate(g,10,True)
             dd,floor = minute_dd(a,START,END)
@@ -54,7 +60,7 @@ def report():
                                 ret=a.balance.iloc[-1]/10000-1, dd=dd, hit25=floor<=2500,
                                 stress_mean=stress.net.mean(), stress=stress.balance.iloc[-1]/10000-1, mc25=mc, fast=a.fast.mean()))
     summary = pd.DataFrame(results)
-    summary.to_csv(OUT/"flow-study.csv",index=False)
+    summary.to_csv(OUT/f"{name}-study.csv",index=False)
     print(summary[["label","outside","candidates","n","mean","lo","hi","ret","dd","stress_mean","stress","mc25"]]
           .round(4).to_string(index=False))
 
