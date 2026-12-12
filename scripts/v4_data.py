@@ -6,7 +6,7 @@ import os
 import io
 import json
 import time
-from urllib.parse import urlencode
+from urllib.parse import urlencode, quote
 import pandas as pd
 from dtbacktest import store, universe
 from scripts.version_audit import segments, FOUR
@@ -29,7 +29,8 @@ def minute(sym, month):
     path = CACHE/f"{sym}-{month}.parquet"
     if not path.exists():
         CACHE.mkdir(parents=True,exist_ok=True)
-        data = store.fetch_month(sym, month, "1m")
+        url = quote(store.month_url(sym, month, "1m"),safe=":/")
+        data = store._normalize(store._parse_zip(store._get(url,retries=2,timeout=20)))
         temp = path.with_suffix(f".{os.getpid()}.tmp")
         data.set_index("ts")[["open","high","low","close"]].to_parquet(temp)
         temp.replace(path)
@@ -42,7 +43,7 @@ def funding(sym, month):
     if not path.exists():
         url = (f"{store.S3_HOST}/{store.S3_BUCKET}/data/futures/um/monthly/fundingRate/"
                f"{sym}/{sym}-fundingRate-{month}.zip")
-        frame = pd.read_csv(io.BytesIO(store._get(url,retries=2,timeout=15)),compression="zip")
+        frame = pd.read_csv(io.BytesIO(store._get(quote(url,safe=":/"),retries=2,timeout=15)),compression="zip")
         frame.to_csv(path,index=False)
     df = pd.read_csv(path)
     return dict(zip(pd.to_datetime(df.calc_time,unit="ms",utc=True).dt.floor("min"),df.last_funding_rate))
