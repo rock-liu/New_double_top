@@ -1,0 +1,15 @@
+{
+  "rules": {
+    "observed_at": "2026-12-13 13:04:33.622020+00:00",
+    "sha256": "f02151af29f65603cb092957f5f72f8c9f2cd910c2ac4555780067c4dc2c8b6e",
+    "url": "https://fapi.binance.com/fapi/v1/exchangeInfo"
+  },
+  "marks": {
+    "observed_at": "2026-12-13 13:04:36.950917+00:00",
+    "sha256": "e9a71849ddcffe95e18670b31d7c7530e42fdef71db33458a2407bba004b07e7",
+    "url": "https://fapi.binance.com/fapi/v1/premiumIndex"
+  },
+  "volume_cutoff": "2026-12-13 12:00:00+00:00",
+  "risk": "25",
+  "grid": "e89582ef0bfac2ed2f1d6663728b0487333eec600c9fa1a56f9be6733ab34cfe"
+}

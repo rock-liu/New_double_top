@@ -75,3 +75,23 @@ def test_market_stress_charges_entry_drag_in_minute_path():
     d = stress(g,4)
     assert d.net.iloc[0]==pytest.approx(-1.3)
     np.testing.assert_allclose(d.path.iloc[0],g.path.iloc[0]-.3*95/200)
+
+
+def test_exact_contract_grids_cannot_round_up_to_minimum():
+    from scripts.v41_contract_grid import grid,BUDGET
+    lot = dict(minQty="1",maxQty="100000",stepSize="1")
+    row = dict(symbol="TESTUSDT",quoteAsset="USDT",status="TRADING",contractType="PERPETUAL",
+               orderTypes=["LIMIT","MARKET"],filters=[
+                   dict(filterType="PRICE_FILTER",minPrice=".01",maxPrice="250",tickSize=".01"),
+                   dict(filterType="LOT_SIZE",**lot),dict(filterType="MARKET_LOT_SIZE",**lot),
+                   dict(filterType="MIN_NOTIONAL",notional="5"),
+                   dict(filterType="PERCENT_PRICE",multiplierDown=".90"),
+                   dict(filterType="POSITION_RISK_CONTROL",positionControlSide="NONE")])
+    mark = dict(markPrice="1.001",time=1000000)
+    result = grid(row,mark,8*28800)
+    assert result["two_status"]=="notional" and result["two_qty"]==4
+    assert result["one_status"]=="pass" and result["one_qty"]==8
+    row["filters"][-1]["positionControlSide"]="SHORT"
+    result = grid(row,mark,1e10)
+    assert result["one_status"]==result["two_status"]=="status"
+    assert result["two_risk"]<=BUDGET and result["one_risk"]<=BUDGET
