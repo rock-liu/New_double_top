@@ -1,0 +1,77 @@
+import numpy as np
+import pandas as pd
+import pytest
+from scripts.v41_trigger import active_trial,MIN,FOUR,CFG
+
+T = pd.Timestamp("2021-05-17",tz="UTC")
+
+
+def tape():
+    return np.tile([90.,94.,88.,90.],(240,1))
+
+
+def run(b):
+    return active_trial(T,100.,.001,lambda ts:(b,{}),T+FOUR)
+
+
+def test_no_cross_or_no_minute_left():
+    b = tape()
+    b[1,1] = 95.
+    assert run(b) is None
+    b[-1,1] = 96.
+    assert run(b) is None
+    b[2] = [94.,104.,80.,101.]
+    assert run(b) is None
+
+
+def test_trigger_minute_cannot_fill_and_gap_stop_charged_twice():
+    b = tape()
+    b[0] = [93.,103.,10.,93.]
+    b[1] = [104.,105.,90.,94.]
+    pos = run(b)
+    assert pos["entry"]==T+MIN and pos["first"]==104. and pos["price"]==104.
+    assert pos["exit"]==T+2*MIN and pos["reason"]=="stop"
+    assert pos["r"]==pytest.approx(-208*(CFG.taker_fee+.001)/6)
+    assert pos["stress"]==pytest.approx(-208*(CFG.taker_fee+.002)/6)
+
+
+def test_take_profit_exits_on_next_open():
+    b = tape()
+    b[5,1] = 96.
+    b[6] = [95.,99.,61.,93.]
+    b[7] = [81.,94.,80.,90.]
+    pos = run(b)
+    assert pos["entry"]==T+6*MIN and pos["first"]==95.
+    assert pos["exit"]==T+8*MIN and pos["price"]==81. and pos["reason"]=="tp_market"
+    assert pos["second"] is None and len(pos["path"])==1
+    assert pos["fee"]==pytest.approx(176*CFG.taker_fee/6)
+    b[6,1] = 101.
+    assert run(b)["reason"]=="stop"
+
+
+def test_cross_block_target_carries_funding_to_market_exit():
+    a,b = tape(),tape()
+    a[238,1] = 96.
+    a[239] = [95.,99.,61.,93.]
+    pos = active_trial(T,100.,.001,lambda ts:(a,{}) if ts==T else (b,{0:-.001}),T+2*FOUR)
+    assert pos["exit"]==T+FOUR+MIN and pos["price"]==90.
+    assert pos["funding"]==pytest.approx(-.09/6)
+
+
+def test_ineligible_parent_at_history_end_gets_no_fake_exit():
+    from scripts.v41_trigger import END
+    b = tape()
+    b[0,1] = 96.
+    result = active_trial(END-FOUR,100.,.001,lambda ts:(b,{}),END)
+    assert result["reason"]=="open" and "exit" not in result and "r" not in result
+    with pytest.raises(ValueError,match="before sample end"):
+        active_trial(T,100.,.001,lambda ts:(b,{}),T+FOUR)
+
+
+def test_market_stress_charges_entry_drag_in_minute_path():
+    from scripts.v41_market_capacity import stress
+    g = pd.DataFrame(dict(first=[95.],price=[105.],slip=[.10],r=[-1.],
+                          path=[np.array([.01,.02])]))
+    d = stress(g,4)
+    assert d.net.iloc[0]==pytest.approx(-1.3)
+    np.testing.assert_allclose(d.path.iloc[0],g.path.iloc[0]-.3*95/200)
