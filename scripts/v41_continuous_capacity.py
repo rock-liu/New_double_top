@@ -14,6 +14,10 @@ def main():
     book,_ = reserve(events,table=calendar())
     if set(book.index)!=set(events.index[events.selected]) or (book.reason=="open").any():
         raise ValueError("unexpected ledger")
+    audit(book,"continuous")
+
+
+def audit(book,prefix):
     download(book)
     a = pd.DataFrame(legs(book),columns=["symbol","entry","kind","stamp","price"])
     a = a.merge(book[KEY+["peak","risk","second"]],on=KEY,validate="m:1")
@@ -36,8 +40,9 @@ def main():
     print(result.groupby("side").agg(batches=("legs","size"),shortfalls=("shortfall","sum"),
                                       maximum=("participation","max")))
     print(result[result.shortfall][KEY+["side","participation"]].to_string(index=False))
-    result.to_csv(OUT/"continuous-capacity.csv",index=False)
-    a[a.status!="market"].loc[lambda x:x.status!="cross"].to_csv(OUT/"continuous-exceptions.csv",index=False)
+    result.to_csv(OUT/f"{prefix}-capacity.csv",index=False)
+    a[~a.status.isin(["market","cross"])].to_csv(OUT/f"{prefix}-exceptions.csv",index=False)
+    return result
 
 
 if __name__=="__main__":
