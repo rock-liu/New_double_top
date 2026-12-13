@@ -86,7 +86,7 @@ def nearest(g):
     return g.assign(priority=-distance)
 
 
-def reserve(g, stress=False, table=TABLE, size_cap=False):
+def reserve(g, stress=False, table=TABLE, size_cap=False, *, commitments=None):
     balance = opening = 10000.
     date, losses, halted = None, 0, False
     queue, ledger, submitted = [], [], []
@@ -99,7 +99,7 @@ def reserve(g, stress=False, table=TABLE, size_cap=False):
     def close():
         nonlocal balance, losses, halted
         ts, sym, idx, risk = heapq.heappop(queue)
-        if pd.isna(g.at[idx,"entry"]):
+        if pd.isna(g.at[idx,"entry"]) or pd.isna(g.at[idx,"exit"]):
             return
         roll(ts)
         r = g.at[idx,"stress" if stress else "r"]
@@ -131,9 +131,13 @@ def reserve(g, stress=False, table=TABLE, size_cap=False):
         if risk<=0:
             continue
         submitted.append(t.Index)
+        if commitments is not None:
+            commitments[t.Index] = risk
         # Expiry or realized exit affects later batches only. No intrabar replacement.
         release = g.at[t.Index,"exit"]
-        heapq.heappush(queue,(last+FOUR if pd.isna(release) else release,t.symbol,t.Index,risk))
+        if pd.isna(release):
+            release = last+FOUR if pd.isna(g.at[t.Index,"entry"]) else pd.Timestamp.max.tz_localize("UTC")
+        heapq.heappush(queue,(release,t.symbol,t.Index,risk))
     while queue:
         close()
     return pd.DataFrame(ledger,columns=["idx","risk","balance","net"]).set_index("idx").join(g), submitted
