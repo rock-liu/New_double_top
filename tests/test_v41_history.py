@@ -26,3 +26,14 @@ def test_recover_only_internal_slots():
         recover(original+1,full,day)
     with pytest.raises(ValueError,match="wrong daily"):
         recover(original,full,day+pd.Timedelta(days=1))
+
+
+def test_warning_has_no_current_bar_volume():
+    from scripts.v41_liquidity_warning import fraction
+    ts = pd.Timestamp("2021-04-02",tz="UTC")
+    v = pd.Series([1000.]*7,index=pd.date_range(end=ts,periods=7,freq="4h"))
+    expected = fraction(v,ts,2.)
+    v.loc[ts] = 1e12
+    assert fraction(v,ts+pd.Timedelta(hours=3),2.)==expected
+    with pytest.raises(ValueError):
+        fraction(v.iloc[1:],ts,2.)
