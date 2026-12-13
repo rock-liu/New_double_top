@@ -81,3 +81,15 @@ def test_annual_window_has_499_complete_prior_bars():
     assert part.index.get_loc(year)==499
     assert part.index[-1]>=end+180*FOUR
     assert spans[0][1]==year
+
+
+def test_size_cap_never_reallocates_saved_budget():
+    from scripts.v41_size import resize
+    ts = pd.Timestamp("2021-01-01",tz="UTC")
+    orders = pd.DataFrame([dict(symbol=s,entry=ts,exit=ts+pd.Timedelta(minutes=5),
+                                priority=i,cap=c,original=25.,r=1.,stress=.5)
+                           for i,(s,c) in enumerate([("A",2.),("B",100.)])])
+    a = resize(orders)
+    assert a.risk.tolist()==[2.,25.]
+    assert a.balance.iloc[-1]==10027.
+    assert resize(orders,True).balance.iloc[-1]==10013.5
