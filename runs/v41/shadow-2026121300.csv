@@ -1,0 +1,522 @@
+symbol,seed_state,seed_origin,seed_peak,seed_entries,overlap,long_state,long_origin,long_peak,long_entries,extra,status
+0GUSDT,none,,,,246.0,none,,,,2205.0,match
+1000000MOGUSDT,none,,,,246.0,ready,2025-07-14 00:00:00+00:00,1.9683,,4089.0,changed
+1000BONKUSDT,none,,,,246.0,ready,2024-11-20 00:00:00+00:00,0.05883,,6195.0,changed
+1000CATUSDT,none,,,,246.0,ready,2025-07-28 16:00:00+00:00,0.012386,,4191.0,changed
+1000CHEEMSUSDT,none,,,,246.0,ready,2025-03-25 12:00:00+00:00,0.002117,,3982.0,changed
+1000FLOKIUSDT,none,,,,246.0,ready,2024-11-21 00:00:00+00:00,0.27421,,7394.0,changed
+1000LUNCUSDT,none,,,,246.0,ready,2022-10-02 04:00:00+00:00,0.3527,,8829.0,changed
+1000PEPEUSDT,none,,,,246.0,none,,,,7400.0,match
+1000RATSUSDT,none,,,,246.0,ready,2024-03-05 00:00:00+00:00,0.60886,,6057.0,changed
+1000SATSUSDT,none,,,,246.0,ready,2025-05-14 00:00:00+00:00,7.19e-05,,6075.0,changed
+1000SHIBUSDT,none,,,,246.0,ready,2021-10-27 16:00:00+00:00,0.078939,,11750.0,changed
+1000XECUSDT,none,,,,246.0,ready,2026-07-18 12:00:00+00:00,0.009891,,10974.0,changed
+1INCHUSDT,none,,,,246.0,ready,2021-10-27 08:00:00+00:00,6.0771,,12568.0,changed
+1MBABYDOGEUSDT,none,,,,246.0,ready,2024-12-10 04:00:00+00:00,0.0063653,,4402.0,changed
+2ZUSDT,none,,,,246.0,none,,,,2115.0,match
+4USDT,none,,,,246.0,ready,2026-09-05 16:00:00+00:00,0.03198,,2080.0,changed
+AAVEUSDT,none,,,,246.0,ready,2021-05-18 20:00:00+00:00,627.87,,12989.0,changed
+ACEUSDT,none,,,,246.0,ready,2026-08-20 12:00:00+00:00,0.27551,,6040.0,changed
+ACHUSDT,none,,,,246.0,ready,2025-02-01 04:00:00+00:00,0.056111,,7833.0,changed
+ACTUSDT,none,,,,246.0,ready,2024-11-30 04:00:00+00:00,0.75469,,4065.0,changed
+ACUUSDT,none,,,,246.0,none,,,,1449.0,match
+ADAUSDT,none,,,,246.0,ready,2024-12-03 00:00:00+00:00,1.2997,,14542.0,changed
+AEROUSDT,none,,,,246.0,none,,,,3927.0,match
+AEVOUSDT,none,,,,246.0,none,,,,5523.0,match
+AGLDUSDT,none,,,,246.0,ready,2025-01-03 04:00:00+00:00,3.0217,,6894.0,changed
+AGTUSDT,ready,2026-12-09 04:00:00+00:00,0.0422,,246.0,ready,2026-12-09 04:00:00+00:00,0.0422,,2926.0,match
+AIAUSDT,none,,,,246.0,none,,,,2198.0,match
+AIGENSYNUSDT,none,,,,246.0,ready,2026-06-30 00:00:00+00:00,0.03924,,861.0,changed
+AINUSDT,ready,2026-11-01 16:00:00+00:00,0.28669,,246.0,ready,2026-11-01 16:00:00+00:00,0.28669,,2620.0,match
+AIOTUSDT,ready,2026-11-08 16:00:00+00:00,0.16686,,246.0,ready,2026-11-08 16:00:00+00:00,0.16686,,3045.0,match
+AIOUSDT,none,,,,246.0,ready,2026-06-11 16:00:00+00:00,0.20735,,2416.0,changed
+AIXBTUSDT,none,,,,246.0,none,,,,3830.0,match
+AKEUSDT,ready,2026-11-14 08:00:00+00:00,0.01266,,246.0,ready,2026-11-14 08:00:00+00:00,0.01266,,2151.0,match
+AKTUSDT,none,,,,246.0,none,,,,4024.0,match
+ALCHUSDT,none,,,,246.0,none,,,,3724.0,match
+ALGOUSDT,none,,,,246.0,none,,,,13720.0,match
+ALICEUSDT,none,,,,246.0,ready,2021-11-25 04:00:00+00:00,27.446,,12084.0,changed
+ALLOUSDT,none,,,,246.0,none,,,,1875.0,match
+ALLUSDT,none,,,,246.0,none,,,,2458.0,match
+ALPINEUSDT,none,,,,246.0,ready,2025-09-30 16:00:00+00:00,7.3328,,3010.0,changed
+ALTUSDT,ready,2026-10-21 16:00:00+00:00,0.012577,,246.0,ready,2025-07-11 04:00:00+00:00,0.04359,,5811.0,changed
+ANIMEUSDT,none,,,,246.0,none,,,,3626.0,match
+ANKRUSDT,none,,,,246.0,none,,,,12377.0,match
+APEUSDT,none,,,,246.0,ready,2022-04-28 20:00:00+00:00,23.716,,9885.0,changed
+API3USDT,none,,,,246.0,ready,2025-08-19 04:00:00+00:00,1.4172,,10026.0,changed
+APRUSDT,ready,2026-11-01 12:00:00+00:00,0.06183,,246.0,ready,2026-08-12 20:00:00+00:00,0.6074,,1990.0,changed
+APTUSDT,none,,,,246.0,none,,,,8592.0,match
+ARBUSDT,none,,,,246.0,ready,2026-09-23 00:00:00+00:00,0.24897,,7659.0,changed
+ARCUSDT,ready,2026-10-21 16:00:00+00:00,0.06324,,246.0,ready,2026-10-21 16:00:00+00:00,0.06324,,3663.0,match
+ARIAUSDT,ready,2026-11-29 04:00:00+00:00,0.34405,,246.0,ready,2026-11-29 04:00:00+00:00,0.34405,,2290.0,match
+ARKMUSDT,none,,,,246.0,none,,,,6900.0,match
+ARKUSDT,none,,,,246.0,ready,2026-09-30 12:00:00+00:00,0.3017,,6578.0,changed
+ARPAUSDT,none,,,,246.0,ready,2021-11-03 12:00:00+00:00,0.24662,,10782.0,changed
+ARUSDT,none,,,,246.0,ready,2025-11-07 20:00:00+00:00,7.911,,10908.0,changed
+ARXUSDT,none,,,,246.0,none,,,,533.0,match
+ASRUSDT,none,,,,246.0,none,,,,3010.0,match
+ASTERUSDT,none,,,,246.0,none,,,,2193.0,match
+ASTRUSDT,none,,,,246.0,none,,,,7884.0,match
+ATHUSDT,none,,,,246.0,ready,2025-10-13 20:00:00+00:00,0.04972,,3213.0,changed
+ATOMUSDT,none,,,,246.0,none,,,,14499.0,match
+ATUSDT,none,,,,246.0,none,,,,1954.0,match
+AUCTIONUSDT,none,,,,246.0,ready,2025-03-21 20:00:00+00:00,51.502,,6057.0,changed
+AUSDT,none,,,,246.0,none,,,,2878.0,match
+AVAAIUSDT,ready,2026-12-06 20:00:00+00:00,0.006802,,246.0,none,,,,3663.0,changed
+AVAUSDT,ready,2026-10-24 00:00:00+00:00,0.4193,,246.0,ready,2026-10-24 00:00:00+00:00,0.4193,,3873.0,match
+AVAXUSDT,none,,,,246.0,none,,,,13127.0,match
+AVNTUSDT,none,,,,246.0,ready,2025-09-25 00:00:00+00:00,2.0787,,2253.0,changed
+AWEUSDT,none,,,,246.0,none,,,,2920.0,match
+AXLUSDT,none,,,,246.0,none,,,,5595.0,match
+AXSUSDT,none,,,,246.0,none,,,,12779.0,match
+AZTECUSDT,ready,2026-12-07 08:00:00+00:00,0.00998,,246.0,ready,2026-12-07 08:00:00+00:00,0.00998,,1325.0,match
+B2USDT,none,,,,246.0,none,,,,3009.0,match
+BABYUSDT,none,,,,246.0,none,,,,3195.0,match
+BANANAS31USDT,none,,,,246.0,ready,2025-07-11 00:00:00+00:00,0.044387,,3280.0,changed
+BANANAUSDT,none,,,,246.0,none,,,,4596.0,match
+BANDUSDT,none,,,,246.0,ready,2022-11-04 12:00:00+00:00,3.1702,,13463.0,changed
+BANKUSDT,none,,,,246.0,ready,2026-07-27 04:00:00+00:00,0.41343,,3116.0,changed
+BANUSDT,none,,,,246.0,none,,,,4024.0,match
+BARDUSDT,none,,,,246.0,ready,2026-03-05 20:00:00+00:00,1.6558,,2200.0,changed
+BASEDUSDT,none,,,,246.0,ready,2026-04-16 16:00:00+00:00,0.17271,,1042.0,changed
+BASUSDT,none,,,,246.0,ready,2025-10-17 08:00:00+00:00,0.13203,,2337.0,changed
+BATUSDT,none,,,,246.0,none,,,,14464.0,match
+BBUSDT,none,,,,246.0,ready,2024-06-06 00:00:00+00:00,0.7748,,5157.0,changed
+BCHUSDT,none,,,,246.0,none,,,,14724.0,match
+BEAMXUSDT,ready,2026-11-01 04:00:00+00:00,0.005903,,246.0,ready,2026-11-01 04:00:00+00:00,0.005903,,6225.0,match
+BEATUSDT,none,,,,246.0,ready,2026-06-12 16:00:00+00:00,8.6854,,1869.0,changed
+BELUSDT,none,,,,246.0,ready,2021-10-14 08:00:00+00:00,3.2847,,12791.0,changed
+BERAUSDT,none,,,,246.0,ready,2026-02-11 20:00:00+00:00,0.9336,,3543.0,changed
+BICOUSDT,none,,,,246.0,ready,2026-08-09 04:00:00+00:00,0.07085,,6525.0,changed
+BIGTIMEUSDT,none,,,,246.0,ready,2023-12-05 16:00:00+00:00,0.8683,,6441.0,changed
+BILLUSDT,none,,,,246.0,none,,,,814.0,match
+BIOUSDT,none,,,,246.0,ready,2025-08-24 08:00:00+00:00,0.31331,,3747.0,changed
+BIRBUSDT,ready,2026-10-24 04:00:00+00:00,0.19354,,246.0,ready,2026-10-24 04:00:00+00:00,0.19354,,1403.0,match
+BLESSUSDT,ready,2026-12-07 16:00:00+00:00,0.018867,,246.0,ready,2025-11-07 04:00:00+00:00,0.05149,,2170.0,changed
+BLUAIUSDT,none,,,,246.0,ready,2026-08-11 00:00:00+00:00,0.02962,,2002.0,changed
+BLURUSDT,none,,,,246.0,none,,,,7443.0,match
+BMTUSDT,ready,2026-10-24 00:00:00+00:00,0.04078,,246.0,ready,2026-10-24 00:00:00+00:00,0.04078,,3309.0,match
+BNBUSDT,none,,,,246.0,none,,,,14482.0,match
+BNTUSDT,none,,,,246.0,ready,2023-11-13 00:00:00+00:00,1.2026,,6819.0,changed
+BOMEUSDT,none,,,,246.0,ready,2025-05-13 20:00:00+00:00,0.003023,,5505.0,changed
+BRETTUSDT,none,,,,246.0,ready,2025-05-10 20:00:00+00:00,0.09105,,4564.0,changed
+BREVUSDT,ready,2026-11-18 00:00:00+00:00,0.10717,,246.0,ready,2026-11-18 00:00:00+00:00,0.10717,,1582.0,match
+BROCCOLI714USDT,none,,,,246.0,ready,2026-09-24 16:00:00+00:00,0.03164,,3286.0,changed
+BROCCOLIF3BUSDT,none,,,,246.0,ready,2025-04-20 08:00:00+00:00,0.087963,,3286.0,changed
+BRUSDT,ready,2026-10-20 04:00:00+00:00,0.70071,,246.0,ready,2026-10-20 04:00:00+00:00,0.70071,,3285.0,match
+BSBUSDT,none,,,,246.0,ready,2026-05-20 16:00:00+00:00,1.24716,,1072.0,changed
+BSVUSDT,none,,,,246.0,ready,2024-03-03 00:00:00+00:00,121.09,,6393.0,changed
+BTCUSDT,none,,,,246.0,none,,,,14724.0,match
+BTRUSDT,none,,,,246.0,ready,2026-08-29 12:00:00+00:00,0.16709,,2332.0,changed
+BTWUSDT,none,,,,246.0,none,,,,645.0,match
+BULLAUSDT,ready,2026-10-26 16:00:00+00:00,0.15608,,246.0,ready,2026-02-01 08:00:00+00:00,0.37842,,2656.0,changed
+BUSDT,none,,,,246.0,none,,,,2912.0,match
+C98USDT,none,,,,246.0,none,,,,11118.0,match
+CAKEUSDT,none,,,,246.0,ready,2024-03-13 20:00:00+00:00,5.1853,,6315.0,changed
+CAPUSDT,none,,,,246.0,none,,,,508.0,match
+CARVUSDT,none,,,,246.0,none,,,,2450.0,match
+CATIUSDT,none,,,,246.0,ready,2024-11-18 20:00:00+00:00,0.6984,,4378.0,changed
+CCUSDT,none,,,,246.0,none,,,,1941.0,match
+CELOUSDT,none,,,,246.0,ready,2024-03-11 20:00:00+00:00,1.768,,10914.0,changed
+CELRUSDT,none,,,,246.0,ready,2026-09-20 04:00:00+00:00,0.004221,,12005.0,changed
+CETUSUSDT,none,,,,246.0,none,,,,4095.0,match
+CFGUSDT,none,,,,246.0,none,,,,1125.0,match
+CFXUSDT,none,,,,246.0,none,,,,7845.0,match
+CGPTUSDT,none,,,,246.0,ready,2025-01-16 00:00:00+00:00,0.43756,,3830.0,changed
+CHILLGUYUSDT,none,,,,246.0,ready,2025-05-14 16:00:00+00:00,0.11263,,3969.0,changed
+CHIPUSDT,none,,,,246.0,none,,,,941.0,match
+CHRUSDT,none,,,,246.0,none,,,,12107.0,match
+CHZUSDT,none,,,,246.0,ready,2021-03-12 20:00:00+00:00,0.72889,,12407.0,changed
+CKBUSDT,ready,2026-12-06 00:00:00+00:00,0.0016985,,246.0,ready,2024-04-10 08:00:00+00:00,0.037419,,7797.0,changed
+CLANKERUSDT,ready,2026-11-04 20:00:00+00:00,18.22,,246.0,ready,2026-11-04 20:00:00+00:00,18.22,,1869.0,match
+CLOUSDT,none,,,,246.0,ready,2026-01-13 00:00:00+00:00,0.8712,,2044.0,changed
+COAIUSDT,none,,,,246.0,ready,2025-10-16 08:00:00+00:00,16.341,,2159.0,changed
+COLLECTUSDT,none,,,,246.0,none,,,,1575.0,match
+COMPUSDT,none,,,,246.0,none,,,,13636.0,match
+COOKIEUSDT,none,,,,246.0,ready,2025-05-26 04:00:00+00:00,0.3563,,3724.0,changed
+COTIUSDT,none,,,,246.0,ready,2021-10-31 20:00:00+00:00,0.63936,,12119.0,changed
+COWUSDT,none,,,,246.0,ready,2024-12-25 08:00:00+00:00,1.1699,,4095.0,changed
+CROSSUSDT,none,,,,246.0,ready,2025-11-15 20:00:00+00:00,0.21294,,2620.0,changed
+CRVUSDT,none,,,,246.0,ready,2022-01-04 04:00:00+00:00,6.548,,13259.0,changed
+CTKUSDT,none,,,,246.0,none,,,,12783.0,match
+CTRUSDT,none,,,,246.0,none,,,,688.0,match
+CTSIUSDT,none,,,,246.0,ready,2021-11-11 08:00:00+00:00,1.5411,,10740.0,changed
+CTUSDT,none,,,,179.0,none,,,,0.0,match
+CUSDT,none,,,,246.0,none,,,,2590.0,match
+CVCUSDT,none,,,,246.0,ready,2026-09-13 12:00:00+00:00,0.03774,,12831.0,changed
+CVXUSDT,none,,,,246.0,none,,,,8749.0,match
+CYBERUSDT,none,,,,246.0,ready,2025-08-12 04:00:00+00:00,3.794,,6753.0,changed
+CYSUSDT,none,,,,246.0,ready,2026-08-15 12:00:00+00:00,1.4741,,1690.0,changed
+DASHUSDT,none,,,,246.0,ready,2025-11-04 04:00:00+00:00,129.09,,14518.0,changed
+DATAIPUSDT,none,,,,246.0,none,,,,473.0,match
+DEEPUSDT,none,,,,246.0,ready,2025-10-13 20:00:00+00:00,0.11026,,3094.0,changed
+DEXEUSDT,none,,,,246.0,ready,2026-07-12 12:00:00+00:00,47.55,,3808.0,changed
+DIAUSDT,none,,,,246.0,ready,2025-07-22 00:00:00+00:00,1.1788,,4305.0,changed
+DODOXUSDT,none,,,,246.0,none,,,,6831.0,match
+DOGEUSDT,none,,,,246.0,ready,2021-05-08 04:00:00+00:00,0.708001,,13576.0,changed
+DOGSUSDT,none,,,,246.0,ready,2026-05-07 00:00:00+00:00,9.039e-05,,4527.0,changed
+DOLOUSDT,none,,,,246.0,ready,2025-08-27 08:00:00+00:00,0.307653,,3042.0,changed
+DOODUSDT,none,,,,246.0,ready,2025-10-07 04:00:00+00:00,0.0137053,,2991.0,changed
+DOSUSDT,none,,,,246.0,none,,,,237.0,match
+DOTUSDT,none,,,,246.0,ready,2024-12-04 12:00:00+00:00,10.995,,13319.0,changed
+DRIFTUSDT,none,,,,246.0,ready,2026-04-16 12:00:00+00:00,0.04898,,4083.0,changed
+DUSKUSDT,none,,,,246.0,ready,2024-03-28 04:00:00+00:00,0.64195,,10302.0,changed
+DYDXUSDT,none,,,,246.0,none,,,,11016.0,match
+DYMUSDT,none,,,,246.0,ready,2025-05-13 16:00:00+00:00,0.5091,,5735.0,changed
+EDENUSDT,none,,,,246.0,none,,,,2128.0,match
+EDGEUSDT,none,,,,246.0,none,,,,1107.0,match
+EDUUSDT,none,,,,246.0,ready,2024-05-24 16:00:00+00:00,1.0931,,7431.0,changed
+EGLDUSDT,none,,,,246.0,none,,,,13181.0,match
+EIGENUSDT,none,,,,246.0,none,,,,4313.0,match
+ELSAUSDT,none,,,,246.0,none,,,,1445.0,match
+ENAUSDT,none,,,,246.0,none,,,,5403.0,match
+ENJUSDT,none,,,,246.0,none,,,,13091.0,match
+ENSOUSDT,none,,,,246.0,ready,2026-02-25 04:00:00+00:00,2.925,,2044.0,changed
+ENSUSDT,none,,,,246.0,none,,,,10530.0,match
+ERAUSDT,none,,,,246.0,ready,2026-07-22 08:00:00+00:00,0.10125,,2577.0,changed
+ESPORTSUSDT,ready,2026-11-01 16:00:00+00:00,0.0213,,246.0,ready,2026-06-12 20:00:00+00:00,0.29405,,2506.0,changed
+ESPUSDT,none,,,,246.0,ready,2026-02-24 16:00:00+00:00,0.17087,,1330.0,changed
+ETCUSDT,none,,,,246.0,ready,2021-05-06 16:00:00+00:00,148.453,,14632.0,changed
+ETHFIUSDT,none,,,,246.0,none,,,,5493.0,match
+ETHUSDT,none,,,,246.0,none,,,,14724.0,match
+ETHWUSDT,none,,,,246.0,none,,,,6159.0,match
+EULUSDT,ready,2026-11-30 08:00:00+00:00,1.2935,,246.0,ready,2026-07-26 08:00:00+00:00,2.5286,,2049.0,changed
+EVAAUSDT,ready,2026-12-03 04:00:00+00:00,11.4783,,246.0,ready,2026-12-02 12:00:00+00:00,16.3701,,2110.0,changed
+FARTCOINUSDT,none,,,,246.0,ready,2025-01-19 20:00:00+00:00,2.1643,,3830.0,changed
+FETUSDT,none,,,,246.0,ready,2025-11-07 16:00:00+00:00,0.3998,,8052.0,changed
+FFUSDT,none,,,,246.0,ready,2025-10-27 00:00:00+00:00,0.19982,,2133.0,changed
+FHEUSDT,none,,,,246.0,ready,2026-01-21 04:00:00+00:00,0.19763,,3153.0,changed
+FIDAUSDT,none,,,,246.0,ready,2026-05-21 16:00:00+00:00,0.04076,,4383.0,changed
+FIGHTUSDT,none,,,,246.0,none,,,,1437.0,match
+FILUSDT,none,,,,246.0,ready,2024-03-09 00:00:00+00:00,11.439,,12989.0,changed
+FLOCKUSDT,none,,,,246.0,none,,,,2255.0,match
+FLOWUSDT,none,,,,246.0,ready,2026-03-10 16:00:00+00:00,0.06696,,10098.0,changed
+FLUIDUSDT,none,,,,246.0,none,,,,2164.0,match
+FLUXUSDT,none,,,,246.0,ready,2025-11-08 08:00:00+00:00,0.2771,,4481.0,changed
+FOGOUSDT,none,,,,246.0,none,,,,1515.0,match
+FOLKSUSDT,none,,,,246.0,ready,2025-12-14 00:00:00+00:00,41.435,,1905.0,changed
+FORMUSDT,none,,,,246.0,none,,,,3298.0,match
+FRAXUSDT,none,,,,246.0,none,,,,1486.0,match
+FUSDT,none,,,,246.0,ready,2025-10-25 00:00:00+00:00,0.023655,,2751.0,changed
+GALAUSDT,none,,,,246.0,ready,2022-02-09 00:00:00+00:00,0.36767,,10968.0,changed
+GASUSDT,none,,,,246.0,ready,2023-11-10 04:00:00+00:00,28.395,,6366.0,changed
+GENIUSUSDT,none,,,,246.0,none,,,,942.0,match
+GIGGLEUSDT,none,,,,246.0,ready,2025-10-25 04:00:00+00:00,221.72,,2074.0,changed
+GLMUSDT,none,,,,246.0,none,,,,5644.0,match
+GMTUSDT,none,,,,246.0,none,,,,9899.0,match
+GMXUSDT,none,,,,246.0,ready,2025-08-09 20:00:00+00:00,19.645,,7863.0,changed
+GOATUSDT,none,,,,246.0,ready,2024-11-17 12:00:00+00:00,1.3232,,4173.0,changed
+GPSUSDT,none,,,,246.0,ready,2025-09-07 20:00:00+00:00,0.01716,,3476.0,changed
+GRAMUSDT,none,,,,246.0,none,,,,478.0,match
+GRASSUSDT,none,,,,246.0,none,,,,4083.0,match
+GRIFFAINUSDT,none,,,,246.0,ready,2025-02-04 12:00:00+00:00,0.25822,,3753.0,changed
+GRTUSDT,none,,,,246.0,ready,2024-03-10 00:00:00+00:00,0.48099,,12605.0,changed
+GRVTUSDT,none,,,,246.0,none,,,,303.0,match
+GTCUSDT,ready,2026-10-20 04:00:00+00:00,0.35604,,246.0,ready,2021-11-27 04:00:00+00:00,27.013,,11562.0,changed
+GUAUSDT,none,,,,246.0,ready,2026-06-20 04:00:00+00:00,1.3585,,1636.0,changed
+GUNUSDT,none,,,,246.0,ready,2026-04-21 12:00:00+00:00,0.01951,,3225.0,changed
+GUSDT,none,,,,246.0,ready,2026-09-20 04:00:00+00:00,0.007053,,4593.0,changed
+GWEIUSDT,none,,,,246.0,ready,2026-06-29 12:00:00+00:00,0.1714,,1403.0,changed
+HAEDALUSDT,none,,,,246.0,ready,2025-07-17 04:00:00+00:00,0.254542,,3042.0,changed
+HANAUSDT,ready,2026-12-01 16:00:00+00:00,0.02014,,246.0,ready,2026-12-01 16:00:00+00:00,0.02014,,2152.0,match
+HBARUSDT,none,,,,246.0,ready,2021-09-16 12:00:00+00:00,0.50878,,12077.0,changed
+HEIUSDT,none,,,,246.0,ready,2026-08-06 08:00:00+00:00,0.32529,,3502.0,changed
+HEMIUSDT,none,,,,246.0,ready,2025-09-24 12:00:00+00:00,0.178573,,2321.0,changed
+HIVEUSDT,none,,,,246.0,ready,2025-01-07 00:00:00+00:00,0.6167,,3814.0,changed
+HMSTRUSDT,none,,,,246.0,none,,,,4341.0,match
+HOLOUSDT,none,,,,246.0,none,,,,2241.0,match
+HOMEUSDT,none,,,,246.0,none,,,,2800.0,match
+HOTUSDT,none,,,,246.0,none,,,,11999.0,match
+HUMAUSDT,none,,,,246.0,none,,,,2889.0,match
+HUSDT,ready,2026-12-08 08:00:00+00:00,0.0053,,246.0,ready,2026-06-01 12:00:00+00:00,0.65848,,2710.0,changed
+HYPERUSDT,none,,,,246.0,ready,2025-07-11 00:00:00+00:00,0.61,,3093.0,changed
+HYPEUSDT,none,,,,246.0,none,,,,2866.0,match
+ICNTUSDT,none,,,,246.0,none,,,,2661.0,match
+ICPUSDT,none,,,,246.0,ready,2025-11-08 04:00:00+00:00,9.205,,11718.0,changed
+IDOLUSDT,ready,2026-11-21 20:00:00+00:00,0.030754,,246.0,ready,2026-11-21 20:00:00+00:00,0.030754,,2656.0,match
+IDUSDT,none,,,,246.0,none,,,,7659.0,match
+ILVUSDT,none,,,,246.0,ready,2025-08-06 08:00:00+00:00,22.733,,6266.0,changed
+IMXUSDT,none,,,,246.0,none,,,,10092.0,match
+INITUSDT,none,,,,246.0,ready,2025-05-13 20:00:00+00:00,1.3372,,3131.0,changed
+INJUSDT,none,,,,246.0,none,,,,8970.0,match
+INUSDT,ready,2026-10-24 04:00:00+00:00,0.04885,,246.0,ready,2026-06-30 16:00:00+00:00,0.07758,,2452.0,changed
+INXUSDT,none,,,,246.0,ready,2026-04-13 04:00:00+00:00,0.028317,,1394.0,changed
+IOSTUSDT,ready,2026-10-21 16:00:00+00:00,0.0016335,,246.0,ready,2022-03-31 08:00:00+00:00,0.049584,,14416.0,changed
+IOTAUSDT,none,,,,246.0,none,,,,14470.0,match
+IOTXUSDT,none,,,,246.0,ready,2024-03-13 00:00:00+00:00,0.09001,,11190.0,changed
+IOUSDT,none,,,,246.0,none,,,,4983.0,match
+IRYSUSDT,ready,2026-10-23 16:00:00+00:00,0.11419,,246.0,ready,2026-10-23 16:00:00+00:00,0.11419,,1784.0,match
+JASMYUSDT,none,,,,246.0,none,,,,9684.0,match
+JCTUSDT,ready,2026-11-08 20:00:00+00:00,0.011415,,246.0,ready,2026-11-08 20:00:00+00:00,0.011415,,1882.0,match
+JELLYJELLYUSDT,none,,,,246.0,none,,,,3254.0,match
+JOEUSDT,none,,,,246.0,ready,2024-03-18 16:00:00+00:00,1.1709,,7623.0,changed
+JSTUSDT,none,,,,246.0,none,,,,3058.0,match
+JTOUSDT,none,,,,246.0,none,,,,6100.0,match
+JUPUSDT,none,,,,246.0,none,,,,5774.0,match
+KAIAUSDT,none,,,,246.0,none,,,,3927.0,match
+KAITOUSDT,none,,,,246.0,none,,,,3459.0,match
+KASUSDT,none,,,,246.0,none,,,,6228.0,match
+KATUSDT,none,,,,246.0,ready,2026-04-24 20:00:00+00:00,0.02446,,1211.0,changed
+KAVAUSDT,none,,,,246.0,ready,2022-05-31 16:00:00+00:00,3.0506,,13469.0,changed
+KERNELUSDT,none,,,,246.0,none,,,,3141.0,match
+KGENUSDT,none,,,,246.0,none,,,,2085.0,match
+KITEUSDT,none,,,,246.0,none,,,,1954.0,match
+KMNOUSDT,none,,,,246.0,none,,,,3830.0,match
+KNCUSDT,none,,,,246.0,none,,,,13684.0,match
+KOMAUSDT,none,,,,246.0,ready,2024-12-25 00:00:00+00:00,0.17016,,3891.0,changed
+KSMUSDT,none,,,,246.0,ready,2024-11-24 00:00:00+00:00,47.312,,13001.0,changed
+LABUSDT,none,,,,246.0,ready,2026-06-27 00:00:00+00:00,19.404,,2025.0,changed
+LAUSDT,none,,,,246.0,ready,2026-02-07 12:00:00+00:00,0.2831,,2830.0,changed
+LAYERUSDT,none,,,,246.0,none,,,,3513.0,match
+LDOUSDT,none,,,,246.0,none,,,,8751.0,match
+LIGHTUSDT,none,,,,246.0,ready,2025-12-21 16:00:00+00:00,4.4464,,2146.0,changed
+LINEAUSDT,none,,,,246.0,none,,,,2302.0,match
+LINKUSDT,none,,,,246.0,none,,,,14626.0,match
+LISTAUSDT,none,,,,246.0,ready,2025-10-08 12:00:00+00:00,0.5254,,4929.0,changed
+LITUSDT,none,,,,246.0,none,,,,12235.0,match
+LPTUSDT,none,,,,246.0,ready,2025-05-30 20:00:00+00:00,11.67,,10644.0,changed
+LQTYUSDT,none,,,,246.0,ready,2025-06-27 12:00:00+00:00,1.6035,,7737.0,changed
+LSKUSDT,ready,2026-10-31 12:00:00+00:00,0.29597,,246.0,ready,2026-09-13 00:00:00+00:00,1.16296,,5811.0,changed
+LTCUSDT,none,,,,246.0,none,,,,14674.0,match
+LUMIAUSDT,ready,2026-10-11 04:00:00+00:00,0.16834,,246.0,ready,2025-11-07 16:00:00+00:00,0.2101,,3844.0,changed
+LUNA2USDT,none,,,,246.0,ready,2024-03-05 12:00:00+00:00,1.4052,,8826.0,changed
+LYNUSDT,none,,,,246.0,ready,2026-03-20 00:00:00+00:00,0.14204,,2093.0,changed
+MAGICUSDT,ready,2026-10-10 00:00:00+00:00,0.15244,,246.0,ready,2026-10-10 00:00:00+00:00,0.15244,,8004.0,match
+MAGMAUSDT,ready,2026-10-22 12:00:00+00:00,0.50121,,246.0,ready,2026-07-03 20:00:00+00:00,0.80379,,1575.0,changed
+MANAUSDT,none,,,,246.0,ready,2021-11-25 08:00:00+00:00,5.3337,,12089.0,changed
+MANTAUSDT,none,,,,246.0,ready,2026-06-28 12:00:00+00:00,0.14826,,5853.0,changed
+MANTRAUSDT,ready,2026-11-25 20:00:00+00:00,0.003208,,246.0,ready,2026-11-25 20:00:00+00:00,0.003208,,1198.0,match
+MARSCOINUSDT,none,,,,246.0,ready,2026-09-29 04:00:00+00:00,0.1582,,112.0,changed
+MASKUSDT,none,,,,246.0,ready,2021-11-27 08:00:00+00:00,20.0361,,11100.0,changed
+MAVIAUSDT,none,,,,246.0,ready,2025-10-27 12:00:00+00:00,0.25617,,5646.0,changed
+MAVUSDT,none,,,,246.0,ready,2025-11-22 20:00:00+00:00,0.04068,,7071.0,changed
+MEGAUSDT,none,,,,246.0,none,,,,1395.0,match
+MELANIAUSDT,none,,,,246.0,none,,,,3646.0,match
+MEMEUSDT,ready,2026-12-02 12:00:00+00:00,0.0005555,,246.0,ready,2025-08-24 12:00:00+00:00,0.003939,,6309.0,changed
+MERLUSDT,none,,,,246.0,none,,,,2872.0,match
+METISUSDT,none,,,,246.0,ready,2026-04-17 04:00:00+00:00,5.395,,5530.0,changed
+METUSDT,none,,,,246.0,none,,,,2061.0,match
+MEUSDT,none,,,,246.0,none,,,,3890.0,match
+MEWUSDT,none,,,,246.0,none,,,,4947.0,match
+MINAUSDT,none,,,,246.0,ready,2024-03-12 00:00:00+00:00,1.5871,,7924.0,changed
+MIRAUSDT,none,,,,246.0,ready,2025-10-14 00:00:00+00:00,0.3966,,2151.0,changed
+MMTUSDT,none,,,,246.0,ready,2025-11-22 00:00:00+00:00,0.4664,,1917.0,changed
+MOCAUSDT,none,,,,246.0,none,,,,3856.0,match
+MONUSDT,none,,,,246.0,ready,2025-11-26 20:00:00+00:00,0.04686,,2069.0,changed
+MOODENGUSDT,none,,,,246.0,ready,2025-12-06 20:00:00+00:00,0.0999,,4168.0,changed
+MORPHOUSDT,none,,,,246.0,none,,,,3969.0,match
+MOVEUSDT,none,,,,246.0,ready,2024-12-26 00:00:00+00:00,1.1491,,3897.0,changed
+MOVRUSDT,none,,,,246.0,none,,,,5991.0,match
+MTLUSDT,none,,,,246.0,ready,2024-03-06 12:00:00+00:00,3.4325,,11993.0,changed
+MUBARAKUSDT,none,,,,246.0,none,,,,3309.0,match
+MUSDT,none,,,,246.0,none,,,,2638.0,match
+MYXUSDT,none,,,,246.0,ready,2025-09-29 20:00:00+00:00,16.113,,2751.0,changed
+NAORISUSDT,none,,,,246.0,ready,2026-05-04 20:00:00+00:00,0.15908,,2493.0,changed
+NEARUSDT,none,,,,246.0,none,,,,12994.0,match
+NEIROUSDT,none,,,,246.0,ready,2024-11-12 04:00:00+00:00,0.0030076,,4402.0,changed
+NEOUSDT,none,,,,246.0,ready,2021-05-07 00:00:00+00:00,129.049,,14440.0,changed
+NEWTUSDT,none,,,,246.0,ready,2025-07-24 08:00:00+00:00,0.6503,,2745.0,changed
+NIGHTUSDT,none,,,,246.0,none,,,,1702.0,match
+NILUSDT,none,,,,246.0,none,,,,3267.0,match
+NMRUSDT,none,,,,246.0,none,,,,7113.0,match
+NOMUSDT,none,,,,246.0,ready,2026-01-25 08:00:00+00:00,0.017247,,2122.0,changed
+NOTUSDT,none,,,,246.0,ready,2024-06-02 16:00:00+00:00,0.023994,,5139.0,changed
+NXPCUSDT,none,,,,246.0,none,,,,2957.0,match
+OGNUSDT,ready,2026-10-08 20:00:00+00:00,0.04562,,246.0,ready,2022-03-20 20:00:00+00:00,0.8136,,11987.0,changed
+OGUSDT,none,,,,246.0,ready,2025-09-10 00:00:00+00:00,22.788,,2974.0,changed
+ONDOUSDT,none,,,,246.0,none,,,,5841.0,match
+ONEUSDT,ready,2026-11-07 16:00:00+00:00,0.0023718,,246.0,ready,2024-12-08 00:00:00+00:00,0.04401,,12071.0,changed
+ONGUSDT,none,,,,246.0,ready,2024-04-23 08:00:00+00:00,0.77694,,6165.0,changed
+ONTUSDT,none,,,,246.0,ready,2021-05-20 20:00:00+00:00,1.6352,,14476.0,changed
+ONUSDT,ready,2026-11-09 12:00:00+00:00,0.1501,,246.0,ready,2026-11-09 12:00:00+00:00,0.1501,,1984.0,match
+OPENUSDT,none,,,,246.0,none,,,,2259.0,match
+OPGUSDT,none,,,,246.0,ready,2026-06-15 00:00:00+00:00,0.2376,,903.0,changed
+OPNUSDT,none,,,,246.0,ready,2026-06-05 08:00:00+00:00,0.2347,,1263.0,changed
+OPUSDT,none,,,,246.0,none,,,,9429.0,match
+ORCAUSDT,ready,2026-10-06 20:00:00+00:00,3.184,,246.0,ready,2025-04-16 00:00:00+00:00,3.41,,3915.0,changed
+ORDERUSDT,ready,2026-10-24 08:00:00+00:00,0.06668,,246.0,ready,2026-10-24 08:00:00+00:00,0.06668,,2151.0,match
+ORDIUSDT,none,,,,246.0,ready,2025-05-14 00:00:00+00:00,12.823,,6285.0,changed
+OUSDT,ready,2026-11-28 12:00:00+00:00,1.2027,,246.0,ready,2026-11-28 12:00:00+00:00,1.2027,,526.0,match
+PARTIUSDT,ready,2026-10-29 16:00:00+00:00,0.05983,,246.0,ready,2025-05-13 08:00:00+00:00,0.4156,,3261.0,changed
+PAXGUSDT,none,,,,246.0,none,,,,3250.0,match
+PENDLEUSDT,none,,,,246.0,none,,,,6900.0,match
+PENGUUSDT,none,,,,246.0,none,,,,3848.0,match
+PEOPLEUSDT,none,,,,246.0,ready,2025-05-14 16:00:00+00:00,0.03399,,10385.0,changed
+PHAROSUSDT,none,,,,246.0,none,,,,773.0,match
+PHAUSDT,none,,,,246.0,ready,2026-09-25 20:00:00+00:00,0.0867,,3772.0,changed
+PIEVERSEUSDT,none,,,,246.0,none,,,,1858.0,match
+PIPPINUSDT,ready,2026-11-18 16:00:00+00:00,0.0182,,246.0,ready,2026-02-26 12:00:00+00:00,0.87794,,3622.0,changed
+PIXELUSDT,none,,,,246.0,ready,2024-03-11 00:00:00+00:00,0.9627,,5661.0,changed
+PLAYUSDT,none,,,,246.0,ready,2026-06-01 00:00:00+00:00,0.12411,,2494.0,changed
+PLUMEUSDT,none,,,,246.0,none,,,,3285.0,match
+PNUTUSDT,none,,,,246.0,ready,2025-05-13 12:00:00+00:00,0.44237,,4065.0,changed
+POLUSDT,none,,,,246.0,none,,,,4419.0,match
+POLYXUSDT,none,,,,246.0,ready,2024-03-31 16:00:00+00:00,0.74679,,6366.0,changed
+PONSUSDT,none,,,,246.0,none,,,,83.0,match
+POPCATUSDT,none,,,,246.0,ready,2025-11-12 12:00:00+00:00,0.1656,,4551.0,changed
+PORTALUSDT,none,,,,246.0,none,,,,5601.0,match
+POWERUSDT,none,,,,246.0,ready,2026-03-02 20:00:00+00:00,1.82383,,1726.0,changed
+POWRUSDT,none,,,,246.0,ready,2024-01-07 08:00:00+00:00,0.5975,,6354.0,changed
+PREDICTUSDT,none,,,,34.0,none,,,,0.0,match
+PRLUSDT,none,,,,246.0,none,,,,1030.0,match
+PROMUSDT,none,,,,246.0,none,,,,3675.0,match
+PROVEUSDT,none,,,,246.0,ready,2025-10-24 04:00:00+00:00,0.9885,,2462.0,changed
+PUMPUSDT,none,,,,246.0,ready,2025-09-14 16:00:00+00:00,0.008312,,3152.0,changed
+PUNDIXUSDT,none,,,,246.0,none,,,,3046.0,match
+PYTHUSDT,none,,,,246.0,ready,2025-08-29 00:00:00+00:00,0.21142,,6195.0,changed
+QNTUSDT,none,,,,246.0,ready,2026-09-27 20:00:00+00:00,286.24,,8586.0,changed
+QTUMUSDT,none,,,,246.0,ready,2021-05-07 00:00:00+00:00,31.171,,14422.0,changed
+QUSDT,none,,,,246.0,none,,,,2297.0,match
+RAREUSDT,ready,2026-11-16 12:00:00+00:00,0.015,,246.0,ready,2025-03-10 16:00:00+00:00,0.12071,,4593.0,changed
+RAVEUSDT,none,,,,246.0,ready,2026-04-18 00:00:00+00:00,25.40586,,1677.0,changed
+RAYSOLUSDT,none,,,,246.0,none,,,,3891.0,match
+RECALLUSDT,none,,,,246.0,ready,2025-11-22 00:00:00+00:00,0.1809,,2037.0,changed
+REDUSDT,none,,,,246.0,ready,2026-04-07 04:00:00+00:00,0.2222,,3374.0,changed
+RENDERUSDT,none,,,,246.0,ready,2026-01-11 16:00:00+00:00,2.658,,4714.0,changed
+RESOLVUSDT,none,,,,246.0,ready,2025-07-11 04:00:00+00:00,0.24826,,2799.0,changed
+REUSDT,none,,,,246.0,none,,,,561.0,match
+REZUSDT,none,,,,246.0,none,,,,5235.0,match
+RIFUSDT,none,,,,246.0,none,,,,6387.0,match
+RIVERUSDT,none,,,,246.0,ready,2026-01-26 08:00:00+00:00,82.038,,2025.0,changed
+RLCUSDT,none,,,,246.0,ready,2021-05-10 16:00:00+00:00,12.5132,,13451.0,changed
+ROBOUSDT,none,,,,246.0,none,,,,1228.0,match
+RONINUSDT,none,,,,246.0,none,,,,5741.0,match
+ROSEUSDT,none,,,,246.0,none,,,,10344.0,match
+RPLUSDT,none,,,,246.0,ready,2025-02-11 04:00:00+00:00,11.273,,4443.0,changed
+RSRUSDT,none,,,,246.0,ready,2024-12-03 20:00:00+00:00,0.025889,,12971.0,changed
+RUNEUSDT,none,,,,246.0,ready,2021-11-02 12:00:00+00:00,17.197,,13241.0,changed
+RVNUSDT,none,,,,246.0,ready,2022-09-14 20:00:00+00:00,0.07035,,12209.0,changed
+SAFEUSDT,none,,,,246.0,none,,,,4167.0,match
+SAGAUSDT,none,,,,246.0,ready,2026-09-25 00:00:00+00:00,0.03036,,5362.0,changed
+SAHARAUSDT,none,,,,246.0,ready,2025-07-24 00:00:00+00:00,0.14955,,2703.0,changed
+SANDUSDT,ready,2026-10-07 16:00:00+00:00,0.07911,,246.0,ready,2021-11-25 04:00:00+00:00,8.08061,,12383.0,changed
+SANTOSUSDT,none,,,,246.0,none,,,,4149.0,match
+SAPIENUSDT,none,,,,246.0,ready,2025-11-09 16:00:00+00:00,0.27989,,2372.0,changed
+SCRUSDT,none,,,,246.0,none,,,,4186.0,match
+SEIUSDT,none,,,,246.0,none,,,,6780.0,match
+SENTUSDT,none,,,,246.0,none,,,,1857.0,match
+SFPUSDT,none,,,,246.0,ready,2021-03-22 12:00:00+00:00,3.7477,,12203.0,changed
+SHELLUSDT,none,,,,246.0,none,,,,3476.0,match
+SIGNUSDT,none,,,,246.0,ready,2026-03-10 04:00:00+00:00,0.05167,,3058.0,changed
+SIRENUSDT,ready,2026-10-17 08:00:00+00:00,0.03122,,246.0,ready,2026-04-17 00:00:00+00:00,1.8327,,3280.0,changed
+SKLUSDT,none,,,,246.0,ready,2021-03-12 04:00:00+00:00,1.07768,,12671.0,changed
+SKRUSDT,none,,,,246.0,ready,2026-08-31 00:00:00+00:00,0.032036,,1444.0,changed
+SKYAIUSDT,none,,,,246.0,ready,2026-05-06 04:00:00+00:00,0.7718,,2968.0,changed
+SKYUSDT,none,,,,246.0,none,,,,2255.0,match
+SLPUSDT,none,,,,246.0,none,,,,6325.0,match
+SLXUSDT,none,,,,246.0,none,,,,665.0,match
+SNXUSDT,none,,,,246.0,none,,,,13367.0,match
+SOLUSDT,none,,,,246.0,none,,,,13181.0,match
+SOLVUSDT,none,,,,246.0,none,,,,3663.0,match
+SOMIUSDT,none,,,,246.0,ready,2025-09-08 12:00:00+00:00,1.6507,,2344.0,changed
+SONICUSDT,none,,,,246.0,ready,2026-02-11 20:00:00+00:00,0.06241,,3719.0,changed
+SOONUSDT,none,,,,246.0,ready,2025-11-14 20:00:00+00:00,2.6894,,2908.0,changed
+SOPHUSDT,ready,2026-11-14 12:00:00+00:00,0.001813,,246.0,ready,2026-09-08 08:00:00+00:00,0.008859,,2877.0,changed
+SPACEUSDT,ready,2026-12-02 16:00:00+00:00,0.006588,,246.0,ready,2026-02-15 04:00:00+00:00,0.01299,,1438.0,changed
+SPELLUSDT,none,,,,246.0,ready,2025-01-28 16:00:00+00:00,0.0018085,,8847.0,changed
+SPKUSDT,none,,,,246.0,ready,2025-07-23 08:00:00+00:00,0.15671,,2758.0,changed
+SPORTFUNUSDT,none,,,,246.0,ready,2026-05-08 16:00:00+00:00,0.08149,,1479.0,changed
+SPXUSDT,none,,,,246.0,ready,2025-10-13 20:00:00+00:00,1.3415,,3891.0,changed
+SQDUSDT,none,,,,246.0,ready,2025-12-30 04:00:00+00:00,0.10867,,2793.0,changed
+SSVUSDT,ready,2026-11-27 12:00:00+00:00,2.633,,246.0,ready,2026-11-27 12:00:00+00:00,2.633,,7821.0,match
+STABLEUSDT,none,,,,246.0,none,,,,1905.0,match
+STARUSDT,none,,,,246.0,none,,,,773.0,match
+STBLUSDT,none,,,,246.0,none,,,,2207.0,match
+STEEMUSDT,none,,,,246.0,ready,2024-12-28 20:00:00+00:00,0.33768,,6279.0,changed
+STOUSDT,none,,,,246.0,ready,2026-04-02 08:00:00+00:00,0.65372,,3153.0,changed
+STRKUSDT,ready,2026-10-11 20:00:00+00:00,0.12311,,246.0,ready,2025-11-20 00:00:00+00:00,0.2673,,5654.0,changed
+STXUSDT,none,,,,246.0,none,,,,7839.0,match
+SUIUSDT,none,,,,246.0,none,,,,7412.0,match
+SUNUSDT,none,,,,246.0,ready,2024-12-04 00:00:00+00:00,0.035541,,4551.0,changed
+SUPERUSDT,none,,,,246.0,ready,2024-12-12 12:00:00+00:00,2.1507,,6171.0,changed
+SUSDT,none,,,,246.0,none,,,,3670.0,match
+SUSHIUSDT,none,,,,246.0,ready,2021-05-19 16:00:00+00:00,14.556,,13241.0,changed
+SWARMSUSDT,none,,,,246.0,ready,2025-01-22 12:00:00+00:00,0.194,,3723.0,changed
+SXTUSDT,none,,,,246.0,ready,2025-10-13 20:00:00+00:00,0.07115,,3034.0,changed
+SYNUSDT,none,,,,246.0,ready,2026-06-30 12:00:00+00:00,0.62625,,4587.0,changed
+SYRUPUSDT,none,,,,246.0,none,,,,3004.0,match
+TACUSDT,none,,,,246.0,ready,2026-06-30 12:00:00+00:00,0.058872,,2590.0,changed
+TAGUSDT,none,,,,246.0,ready,2026-05-04 04:00:00+00:00,0.0016436,,2530.0,changed
+TAIKOUSDT,none,,,,246.0,ready,2026-07-01 20:00:00+00:00,0.47,,2793.0,changed
+TAKEUSDT,none,,,,246.0,ready,2026-09-23 08:00:00+00:00,0.19519,,2290.0,changed
+TAOUSDT,none,,,,246.0,none,,,,5349.0,match
+TAUSDT,none,,,,246.0,none,,,,2555.0,match
+THETAUSDT,none,,,,246.0,ready,2024-03-11 12:00:00+00:00,3.5462,,13840.0,changed
+THEUSDT,none,,,,246.0,ready,2025-09-21 12:00:00+00:00,0.6039,,3969.0,changed
+TIAUSDT,none,,,,246.0,none,,,,6326.0,match
+TLMUSDT,none,,,,246.0,ready,2026-07-06 12:00:00+00:00,0.00377,,11175.0,changed
+TNSRUSDT,none,,,,246.0,ready,2025-11-20 12:00:00+00:00,0.26771,,5366.0,changed
+TOSHIUSDT,none,,,,246.0,none,,,,2207.0,match
+TOWNSUSDT,none,,,,246.0,ready,2025-11-09 16:00:00+00:00,0.01287,,2463.0,changed
+TRADOORUSDT,none,,,,246.0,ready,2026-04-22 08:00:00+00:00,9.636,,2193.0,changed
+TRBUSDT,none,,,,246.0,ready,2023-12-31 20:00:00+00:00,194.74,,13247.0,changed
+TREEUSDT,ready,2026-10-24 08:00:00+00:00,0.04753,,246.0,ready,2025-08-28 04:00:00+00:00,0.4762,,2505.0,changed
+TRIAUSDT,none,,,,246.0,ready,2026-07-07 00:00:00+00:00,0.02808,,1353.0,changed
+TRUMPUSDT,none,,,,246.0,ready,2026-08-22 04:00:00+00:00,2.845,,3657.0,changed
+TRUSTUSDT,none,,,,246.0,none,,,,1912.0,match
+TRUTHUSDT,none,,,,246.0,ready,2025-12-10 20:00:00+00:00,0.022961,,2121.0,changed
+TRXUSDT,none,,,,246.0,none,,,,14638.0,match
+TSTUSDT,none,,,,246.0,ready,2025-09-17 00:00:00+00:00,0.05859,,3525.0,changed
+TURBOUSDT,none,,,,,,,,,,unavailable
+TURTLEUSDT,none,,,,246.0,none,,,,1995.0,match
+TUSDT,none,,,,246.0,ready,2024-03-27 04:00:00+00:00,0.06188,,7959.0,changed
+TUTUSDT,none,,,,246.0,ready,2026-08-09 04:00:00+00:00,0.17808,,3292.0,changed
+TWTUSDT,none,,,,246.0,none,,,,6309.0,match
+UAIUSDT,ready,2026-11-06 16:00:00+00:00,0.1228,,246.0,ready,2026-09-21 12:00:00+00:00,0.5873,,1906.0,changed
+UBUSDT,none,,,,246.0,ready,2026-08-04 12:00:00+00:00,0.18878,,2236.0,changed
+UMAUSDT,none,,,,246.0,ready,2024-01-23 04:00:00+00:00,6.735,,7371.0,changed
+UNIUSDT,none,,,,246.0,ready,2026-09-23 00:00:00+00:00,10.718,,13157.0,changed
+USDCUSDT,none,,,,246.0,none,,,,7724.0,match
+USELESSUSDT,none,,,,246.0,ready,2026-09-23 04:00:00+00:00,0.32673,,2403.0,changed
+USTCUSDT,none,,,,246.0,ready,2025-02-12 16:00:00+00:00,0.020832,,6165.0,changed
+USUALUSDT,none,,,,246.0,none,,,,3843.0,match
+USUSDT,ready,2026-10-09 20:00:00+00:00,0.032507,,246.0,ready,2026-10-09 20:00:00+00:00,0.032507,,1690.0,match
+VANAUSDT,none,,,,246.0,none,,,,3855.0,match
+VELVETUSDT,ready,2026-11-27 16:00:00+00:00,0.10498,,246.0,ready,2026-06-29 00:00:00+00:00,1.8935,,2590.0,changed
+VETUSDT,none,,,,246.0,ready,2024-12-03 20:00:00+00:00,0.077861,,14458.0,changed
+VIRTUALUSDT,none,,,,246.0,none,,,,3891.0,match
+VTHOUSDT,none,,,,246.0,ready,2026-09-13 04:00:00+00:00,0.0008992,,3634.0,changed
+VVVUSDT,none,,,,246.0,none,,,,3592.0,match
+WALUSDT,ready,2026-10-14 20:00:00+00:00,0.05785,,246.0,ready,2026-10-14 20:00:00+00:00,0.05785,,3249.0,match
+WAXPUSDT,none,,,,246.0,none,,,,6405.0,match
+WCTUSDT,none,,,,246.0,ready,2025-05-30 00:00:00+00:00,1.3033,,3136.0,changed
+WETUSDT,none,,,,246.0,ready,2026-04-14 00:00:00+00:00,0.14766,,1703.0,changed
+WIFUSDT,none,,,,246.0,ready,2024-03-31 16:00:00+00:00,4.7561,,5853.0,changed
+WLDUSDT,none,,,,246.0,ready,2024-03-10 00:00:00+00:00,10.7,,6921.0,changed
+WLFIUSDT,none,,,,246.0,none,,,,2356.0,match
+WOOUSDT,none,,,,246.0,none,,,,9756.0,match
+WUSDT,ready,2026-10-12 08:00:00+00:00,0.025844,,246.0,ready,2026-10-12 08:00:00+00:00,0.025844,,5397.0,match
+XAIUSDT,none,,,,246.0,ready,2025-05-12 04:00:00+00:00,0.10136,,5907.0,changed
+XANUSDT,none,,,,246.0,ready,2025-11-18 20:00:00+00:00,0.05395,,2134.0,changed
+XAUTUSDT,none,,,,246.0,none,,,,1065.0,match
+XLMUSDT,none,,,,246.0,ready,2024-12-02 16:00:00+00:00,0.54438,,14608.0,changed
+XMRUSDT,none,,,,246.0,none,,,,14524.0,match
+XNYUSDT,none,,,,246.0,none,,,,2416.0,match
+XPINUSDT,none,,,,246.0,ready,2025-10-23 12:00:00+00:00,0.0101179,,2236.0,changed
+XPLUSDT,none,,,,246.0,ready,2025-09-28 00:00:00+00:00,1.5843,,2362.0,changed
+XRPUSDT,none,,,,246.0,none,,,,14692.0,match
+XTZUSDT,none,,,,246.0,ready,2024-12-07 12:00:00+00:00,1.794,,14506.0,changed
+XVGUSDT,none,,,,246.0,none,,,,7035.0,match
+XVSUSDT,none,,,,246.0,none,,,,7536.0,match
+YBUSDT,none,,,,246.0,none,,,,2067.0,match
+YFIUSDT,none,,,,246.0,ready,2022-01-03 00:00:00+00:00,40991.0,,13265.0,changed
+YGGUSDT,none,,,,246.0,none,,,,6852.0,match
+ZAMAUSDT,none,,,,246.0,ready,2026-09-23 04:00:00+00:00,0.09842,,1522.0,changed
+ZBTUSDT,none,,,,246.0,ready,2026-04-26 16:00:00+00:00,0.25216,,2026.0,changed
+ZECUSDT,none,,,,246.0,none,,,,14512.0,match
+ZENUSDT,none,,,,246.0,ready,2024-12-25 08:00:00+00:00,44.46,,12755.0,changed
+ZEREBROUSDT,ready,2026-10-16 00:00:00+00:00,0.040809,,246.0,ready,2025-04-23 16:00:00+00:00,0.08122,,3753.0,changed
+ZESTUSDT,none,,,,246.0,none,,,,645.0,match
+ZETAUSDT,none,,,,246.0,none,,,,5764.0,match
+ZILUSDT,none,,,,246.0,ready,2022-04-01 04:00:00+00:00,0.21615,,13708.0,changed
+ZKCUSDT,none,,,,246.0,none,,,,2217.0,match
+ZKPUSDT,none,,,,246.0,none,,,,1636.0,match
+ZKUSDT,none,,,,246.0,ready,2025-11-05 16:00:00+00:00,0.07995,,4948.0,changed
+ZORAUSDT,none,,,,246.0,ready,2025-08-11 16:00:00+00:00,0.13235,,2530.0,changed
+ZROUSDT,none,,,,246.0,none,,,,4929.0,match
+ZRXUSDT,none,,,,246.0,none,,,,13672.0,match
+哈基米USDT,none,,,,,,,,,,unavailable
+币安人生USDT,none,,,,,,,,,,unavailable
+我踏马来了USDT,none,,,,,,,,,,unavailable
+牛来USDT,none,,,,,,,,,,unavailable
+龙虾USDT,none,,,,,,,,,,unavailable
