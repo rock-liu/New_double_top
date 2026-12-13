@@ -70,3 +70,14 @@ def test_probe_uses_no_post_cutoff_prices(monkeypatch):
     assert probe.eligible(bars,fail,100)
     bars.iloc[87,4] *= 2
     assert not probe.eligible(bars,fail,100)
+
+
+def test_annual_window_has_499_complete_prior_bars():
+    from scripts.v41_annual import windows, FOUR
+    start = pd.Timestamp("2021-01-01",tz="UTC")
+    d = pd.DataFrame({"x":1.},index=pd.date_range(start-600*FOUR,start+2600*FOUR,freq=FOUR))
+    spans = list(windows(d))
+    year,end,part = next(item for item in spans if item[0]==start)
+    assert part.index.get_loc(year)==499
+    assert part.index[-1]>=end+180*FOUR
+    assert spans[0][1]==year
