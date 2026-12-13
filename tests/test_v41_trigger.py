@@ -118,3 +118,39 @@ def test_regime_never_uses_the_signal_bar():
     assert regime(T,btc)=="range"
     btc.iloc[1] = 115.
     assert regime(T,btc)=="up"
+
+
+def test_paired_draws_preserve_same_calendar_differences():
+    from scripts.v41_paired import resample
+    n = np.array([2,5,8,1])[:,None]
+    scores = np.array([0.,-4.,4.5,1.2])[:,None]
+    avg,paths,radius = resample(np.hstack([scores,scores+n*.25]),np.hstack([n,n]),
+                                np.random.default_rng(42),511)
+    assert radius>0 and avg[1]-avg[0]==pytest.approx(.25)
+    np.testing.assert_allclose(paths[:,1]-paths[:,0],.25)
+
+
+def test_btc_overlay_carry_sign_and_exit_clock():
+    from types import SimpleNamespace
+    from scripts.v41_market_factor import overlay
+    bars = pd.DataFrame(dict(open=[100.,105.],close=[102.,101.],carry=[2.,1.]),
+                        index=[T,T+MIN])
+    t = SimpleNamespace(entry=T,exit=T+2*MIN,reason="stop",path=np.array([.5]),r=0.,stress=0.)
+    result = overlay(t,bars)
+    assert result["btc_net"]==pytest.approx(-201*.001*.95/6)
+    assert result["btc_funding"]==pytest.approx(-.95/6)
+    assert result["path"][0]==pytest.approx(.5+(2-.1)*.95/6)
+    t.reason = "tp_market"
+    assert overlay(t,bars)["btc_gross"]==pytest.approx(5*.95/6)
+
+
+def test_mtm_at_month_boundary():
+    from scripts.v41_mtm_blocks import equity,block,simulate
+    t = pd.Timestamp("2026-01-31 23:59",tz="UTC")
+    book = pd.DataFrame([dict(entry=t,exit=t+MIN*2,path=np.array([-1.]),
+                              r=2.,risk=10.,balance=10020.)])
+    eq = equity(book,t,t+MIN*2)
+    np.testing.assert_allclose(eq,[10000.,9990.,10020.])
+    records = np.array([block(eq[:2]),block(eq[1:])])
+    assert np.exp(records[:,0].sum())==pytest.approx(1.002)
+    assert simulate(records,1)["mc25"]==0.
