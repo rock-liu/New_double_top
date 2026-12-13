@@ -49,3 +49,24 @@ def test_calendar_switches_only_at_cut():
     for stamp in TABLE:
         if stamp>CUT:
             assert ranks[stamp]==TABLE[stamp]
+
+
+def test_probe_uses_no_post_cutoff_prices(monkeypatch):
+    import numpy as np
+    from scripts import v41_eligibility as probe
+    original = probe.Market
+    def neutral(bars,load):
+        m = original(bars,load)
+        m.dif = m.dea = np.zeros(len(bars))
+        return m
+    monkeypatch.setattr(probe,"Market",neutral)
+    index = pd.date_range(end=probe.STOP-probe.FOUR,periods=88,freq="4h")
+    bars = pd.DataFrame(dict(open=40.,high=41.,low=39.,close=40.,quote_volume=1e7),index=index)
+    bars.iloc[85,:4] = [40,102,40,100]
+    bars.iloc[86,:4] = [60,70,45,55]
+    bars.iloc[87,:4] = [55,60,50,55]
+    def fail(ts):
+        pytest.fail(f"unexpected loader call {ts}")
+    assert probe.eligible(bars,fail,100)
+    bars.iloc[87,4] *= 2
+    assert not probe.eligible(bars,fail,100)
