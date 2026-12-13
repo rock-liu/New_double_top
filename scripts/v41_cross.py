@@ -22,7 +22,7 @@ class CrossPosition(Position):
         return result
 
 
-def trial(start, peak, slip, loader, strict, end=END):
+def trial(start, peak, slip, loader, strict, end=END, *, report_open=False):
     ts, pos = start, None
     first = .95*peak
     while ts+FOUR<=end:
@@ -43,6 +43,10 @@ def trial(start, peak, slip, loader, strict, end=END):
         if pos is None:
             return dict(reason="unfilled", r=0., stress=0.)
         ts += FOUR
+    if report_open and pos is not None:
+        return dict(entry=pos.stamp,first=pos.first,peak=pos.peak,avg=pos.avg,
+                    second=pos.second,stop=pos.stop,be_time=pos.be_time,reason="open",
+                    unrealized=pos.path[-1],pending=pos.pending,qty=pos.qty)
     raise ValueError("unresolved at sample end")
 
 
