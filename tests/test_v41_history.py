@@ -14,3 +14,15 @@ def test_monthly_integrity_before_normalization():
             decode(bad,"2021-02")
     with pytest.raises(ValueError):
         decode(d,"2021-03")
+
+
+def test_recover_only_internal_slots():
+    from scripts.v41_daily_gaps import recover
+    day = pd.Timestamp("2022-04-01",tz="UTC")
+    full = pd.DataFrame({"x":range(6)},index=pd.date_range(day,periods=6,freq="4h"))
+    original = full.iloc[[1,3,4]]
+    pd.testing.assert_frame_equal(recover(original,full,day),full.iloc[[2]],check_freq=False)
+    with pytest.raises(ValueError,match="conflict"):
+        recover(original+1,full,day)
+    with pytest.raises(ValueError,match="wrong daily"):
+        recover(original,full,day+pd.Timedelta(days=1))

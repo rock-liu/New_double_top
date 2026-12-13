@@ -5,6 +5,7 @@ import pandas as pd
 from scripts.v41_history import EARLY, OUT, keys, symbol_bars, tradable, Market, FOUR
 from scripts.v41_early_minutes import EarlyLoader
 from scripts.v41_forward import PLANS, shrink
+from scripts.v41_daily_gaps import restore
 from scripts.v41_reserve import reserve, universe, describe, minute_dd, measure
 
 BEGIN = pd.Timestamp("2020-01-01",tz="UTC")
@@ -12,12 +13,14 @@ END = pd.Timestamp("2022-11-01",tz="UTC")
 
 
 def replay(item):
-    sym,months = item
+    sym,months,patches = item
     loader = EarlyLoader(sym)
     events = []
     digest = error = None
     try:
         d,digest = symbol_bars(sym,months)
+        if patches:
+            d = restore(sym,d,patches)
         for part in tradable([d]):
             if len(part)<86:
                 continue
@@ -50,10 +53,18 @@ def main():
             prior = pd.read_csv(EARLY/"execution-check.csv")
             done = set(prior.loc[prior.error.isna(),"symbol"])
             groups = {s:m for s,m in groups.items() if s not in done}
+    prefix = "early"
+    patches = {}
+    if "--daily" in sys.argv:
+        prefix = "restored"
+        audit = pd.read_csv(OUT/"early-gaps.csv")
+        if audit.duplicated(["symbol","day"]).any() or audit.missing.sum()!=1638:
+            raise ValueError("unexpected daily audit")
+        patches = {s:list(g.itertuples()) for s,g in audit.groupby("symbol")}
     print("symbols",len(groups),flush=True)
     results = {}
     for workers in (5,3,1):
-        pending = [(s,m) for s,m in groups.items() if s not in results or
+        pending = [(s,m,patches.get(s)) for s,m in groups.items() if s not in results or
                    (results[s][0]["error"] or "").startswith("GET failed:")]
         if not pending:
             break
@@ -71,11 +82,11 @@ def main():
     ref = pd.read_csv(OUT/"history-coverage.csv").set_index("symbol")
     if not coverage.set_index("symbol").digest.equals(ref.archive_digest):
         raise ValueError("different 4H sources")
-    coverage.drop(columns=["digest","error"]).to_csv(OUT/"early-execution.csv",index=False)
-    report(pd.DataFrame([r for s in groups for r in results[s][1]]))
+    coverage.drop(columns=["digest","error"]).to_csv(OUT/f"{prefix}-execution.csv",index=False)
+    report(pd.DataFrame([r for s in groups for r in results[s][1]]),prefix)
 
 
-def report(events):
+def report(events,prefix):
     table = universe.top_mcap_by_quarter(universe.load_mcap_table(OUT/"early-top20.csv"))
     if len(table)!=12 or any(len(v)!=20 for v in table.values()):
         raise ValueError("incomplete early ranks")
@@ -83,7 +94,7 @@ def report(events):
     book,_ = reserve(g,table=table)
     stress,_ = reserve(g,True,table)
     events["selected"] = events.index.isin(book.index)
-    events.drop(columns=["path"]).to_csv(OUT/"early-signals.csv",index=False)
+    events.drop(columns=["path"]).to_csv(OUT/f"{prefix}-signals.csv",index=False)
     closed = book[book.reason!="open"].copy()
     print("primary,shrunk,selected,closed",len(events),len(g),len(book),len(closed))
     results = []
@@ -102,7 +113,7 @@ def report(events):
                 months.append(END.strftime("%Y-%m"))
             results[0]["mc25"] = measure(closed,months=months)["touch_25pct"]
     summary = pd.DataFrame(results)
-    summary.to_csv(OUT/"early-results.csv",index=False)
+    summary.to_csv(OUT/f"{prefix}-results.csv",index=False)
     print(summary.iloc[:,:7].round(5).to_string(index=False))
 
 
