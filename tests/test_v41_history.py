@@ -37,3 +37,15 @@ def test_warning_has_no_current_bar_volume():
     assert fraction(v,ts+pd.Timedelta(hours=3),2.)==expected
     with pytest.raises(ValueError):
         fraction(v.iloc[1:],ts,2.)
+
+
+def test_calendar_switches_only_at_cut():
+    from scripts.v41_continuous import calendar, CUT, TABLE, OUT, universe
+    ranks = calendar()
+    early = universe.top_mcap_by_quarter(universe.load_mcap_table(OUT/"early-top20.csv"))
+    before = CUT-pd.Timedelta(minutes=1)
+    assert universe.excluded_bases(before,ranks)==universe.excluded_bases(before,early)
+    assert universe.excluded_bases(CUT,ranks)==universe.excluded_bases(CUT,TABLE)
+    for stamp in TABLE:
+        if stamp>CUT:
+            assert ranks[stamp]==TABLE[stamp]
