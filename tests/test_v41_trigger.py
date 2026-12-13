@@ -95,3 +95,26 @@ def test_exact_contract_grids_cannot_round_up_to_minimum():
     result = grid(row,mark,1e10)
     assert result["one_status"]==result["two_status"]=="status"
     assert result["two_risk"]<=BUDGET and result["one_risk"]<=BUDGET
+
+
+def test_directional_quote_and_stop_pressure():
+    from scripts.v41_price_stress import prices
+    bar = pd.Series(dict(low=90.,high=105.,volume=6.,quote_volume=590.,
+                         taker_buy_volume=4.,taker_buy_quote_volume=400.))
+    assert prices(bar,True,100.,3.)==dict(average=95.,thin=90.,adverse=90.,zero=0)
+    assert prices(bar,False,102.,3.,True)["average"]==102.
+    assert prices(bar,False,102.,3.)["average"]==100.
+    bar.volume = 4.
+    bar.quote_volume = 400.
+    assert prices(bar,True,99.,3.)["zero"]==1
+
+
+def test_regime_never_uses_the_signal_bar():
+    from scripts.v41_regime_risk import regime
+    ts = [T-FOUR-pd.Timedelta(days=30),T-FOUR,T]
+    btc = pd.Series([100.,89.,140.],index=ts)
+    assert regime(T,btc)=="down"
+    btc.iloc[1] = 105.
+    assert regime(T,btc)=="range"
+    btc.iloc[1] = 115.
+    assert regime(T,btc)=="up"
