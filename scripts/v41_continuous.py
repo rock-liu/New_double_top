@@ -17,7 +17,7 @@ def calendar():
     return table
 
 
-def process(job):
+def history(job):
     sym,months,digest,patches,later = job
     parts = []
     if months:
@@ -31,6 +31,12 @@ def process(job):
     bars = pd.concat(parts,verify_integrity=True)
     if not bars.index.is_monotonic_increasing:
         raise ValueError(sym)
+    return bars
+
+
+def process(job):
+    sym = job[0]
+    bars = history(job)
     early,late = EarlyLoader(sym),Loader(sym,None)
     def load(ts):
         return (early if ts<CUT else late)(ts)
@@ -75,7 +81,7 @@ def evaluate(d):
     print(summary.iloc[:,:7].round(5).to_string(index=False))
 
 
-def main():
+def inventory():
     groups = {}
     for sym,m in keys():
         groups.setdefault(sym,[]).append(m)
@@ -85,8 +91,12 @@ def main():
     later = pd.read_csv(HISTORY/"coverage-history.csv")
     assert list(later.loc[later.error.notna(),"symbol"])==["TURBOUSDT"]
     pool = set(later.loc[later.error.isna(),"symbol"])
-    jobs = [(s,groups.get(s),digests.get(s),patches.get(s,[]),s in pool)
+    return [(s,groups.get(s),digests.get(s),patches.get(s,[]),s in pool)
             for s in sorted(pool.union(groups))]
+
+
+def main():
+    jobs = inventory()
     events,joined = [],0
     with ThreadPoolExecutor(4) as workers:
         for i,(rows,crossed) in enumerate(workers.map(process,jobs),1):
