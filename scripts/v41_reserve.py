@@ -86,7 +86,7 @@ def nearest(g):
     return g.assign(priority=-distance)
 
 
-def reserve(g, stress=False, table=TABLE):
+def reserve(g, stress=False, table=TABLE, size_cap=False):
     balance = opening = 10000.
     date, losses, halted = None, 0, False
     queue, ledger, submitted = [], [], []
@@ -123,6 +123,11 @@ def reserve(g, stress=False, table=TABLE):
         if any(q[1]==t.symbol for q in queue):
             continue
         risk = min(.0025*balance,.025*balance-sum(q[3] for q in queue))
+        if size_cap:
+            cap = g.at[t.Index,"cap"]
+            if not np.isfinite(cap) or cap<=0:
+                raise ValueError("bad prior volume cap")
+            risk = min(risk,cap)
         if risk<=0:
             continue
         submitted.append(t.Index)

@@ -42,3 +42,16 @@ def test_open_position_reserves_same_symbol_between_batches():
                            entry=t+i*FOUR, exit=t+(i+2)*FOUR, r=1.) for i in range(3)])
     book, sent = reserve(d)
     assert sent == [0,2] and book.risk.iloc[1] == 25.0625
+
+
+def test_cap_applies_to_unfilled_reservations_without_freeing_slots():
+    ts = pd.Timestamp("2025-02-01",tz="UTC")
+    g = pd.DataFrame([dict(symbol=f"SIM{i}USDT",priority=11-i,placed=ts,
+                           entry=ts+MIN if i else pd.NaT,exit=ts+2*MIN if i else pd.NaT,
+                           cap=2.,r=1.) for i in range(11)])
+    book,sent = reserve(g,size_cap=True)
+    assert sent==list(range(10))
+    assert len(book)==9 and book.risk.eq(2.).all()
+    g.loc[0,"cap"] = float("nan")
+    with pytest.raises(ValueError,match="volume cap"):
+        reserve(g,size_cap=True)
