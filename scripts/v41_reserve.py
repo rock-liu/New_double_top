@@ -86,7 +86,7 @@ def nearest(g):
     return g.assign(priority=-distance)
 
 
-def reserve(g, stress=False):
+def reserve(g, stress=False, table=TABLE):
     balance = opening = 10000.
     date, losses, halted = None, 0, False
     queue, ledger, submitted = [], [], []
@@ -117,7 +117,7 @@ def reserve(g, stress=False):
             while queue and queue[0][0]<=last:
                 close()
             roll(last)
-            excluded = universe.excluded_bases(last,TABLE)
+            excluded = universe.excluded_bases(last,table)
         if halted or balance<=2500 or len(queue)>=10 or universe.base_asset(t.symbol) in excluded:
             continue
         if any(q[1]==t.symbol for q in queue):
