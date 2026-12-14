@@ -154,3 +154,19 @@ def test_mtm_at_month_boundary():
     records = np.array([block(eq[:2]),block(eq[1:])])
     assert np.exp(records[:,0].sum())==pytest.approx(1.002)
     assert simulate(records,1)["mc25"]==0.
+
+
+def test_contraction_assignment_ignores_current_volume():
+    from scripts.v41_contraction import raw
+    from scripts.v41_trigger import Market
+    ts = pd.date_range(end=T,periods=89,freq=FOUR)
+    d = pd.DataFrame(dict(open=40.,high=41.,low=39.,close=40.,volume=4800.,quote_volume=1e7),index=ts)
+    d.iloc[85,:4] = [40,102,40,100]
+    d.iloc[86,:4] = [60,70,45,55]
+    d.iloc[87,:4] = [55,60,50,55]
+    for prior,current,shrink in [(1e7,1e9,True),(1e8,1.,False)]:
+        d.loc[ts[-2:],"quote_volume"] = [prior,current]
+        m = Market(d,None)
+        m.dif = m.dea = np.zeros(len(d))
+        rows = list(raw(m,"TEST",None))
+        assert len(rows)==1 and rows[0]["placed"]==T and rows[0]["shrink"]==shrink

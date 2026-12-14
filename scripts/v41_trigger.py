@@ -54,7 +54,7 @@ def active_trial(stamp,peak,slip,load,end):
     return dict(entry=pos.stamp,first=pos.first,reason="open",unrealized=pos.path[-1])
 
 
-def one(job):
+def one(job,source=offers):
     sym = job[0]
     early,late = EarlyLoader(sym),Loader(sym,None)
     def load(ts):
@@ -78,7 +78,7 @@ def one(job):
             events.append(row)
             # offers() expects the watched level; only the ledger stores the execution price.
             return SimpleNamespace(first=.95*peak,anchor=row["anchor"],exit=row.get("exit",end))
-        for order in offers(m,sym,None,set(),execute):
+        for order in source(m,sym,None,set(),execute):
             stamp = order["placed"]
             cap = volume[part.index.get_loc(stamp)]/28800*.06*order["limit"]/.95
             plans.append((sym,stamp,order["limit"],order["previous_close"],cap))
