@@ -1,0 +1,30 @@
+{
+  "arm": "H51",
+  "begin": "2026-12-14 16:00:00+00:00",
+  "blocks": 0,
+  "books": {
+    "double": {
+      "entries": [],
+      "opened": [],
+      "settled": []
+    },
+    "normal": {
+      "entries": [],
+      "opened": [],
+      "settled": []
+    }
+  },
+  "closed": 0,
+  "confirmed": 0,
+  "cutoff": "2026-12-14 12:00:00+00:00",
+  "entries": 0,
+  "inputs": "a6a7ccd69a59a032e9a32a48e93103ad1806183a83e476ac233badf194763403",
+  "live_orders": false,
+  "lock": "1a2b5912987deb988fc4856d6ba133daa6bec032149de56279efda0091098b4d",
+  "observed_at": "2026-12-14 13:08:35.501629+00:00",
+  "parent": "5e1733c9a31c20f618283ce9a29cdf902d1ce1140d8b81b9b2afedbb6afaf06f",
+  "plans": 0,
+  "previous": null,
+  "quarters": {},
+  "symbols": 521
+}

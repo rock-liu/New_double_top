@@ -1,0 +1,31 @@
+{
+  "created_at": "2026-12-14 13:08:35.501629+00:00",
+  "execution_audit_passed": false,
+  "rules": {
+    "arm": "H51",
+    "begin": "2026-12-14 16:00:00+00:00",
+    "files": {
+      "runs/v41/h20-paper/arm.json": "82bfaec769b5133b2d8c58eaab0fc3d2cbf7fc58460a20c2f466b6a190226adb",
+      "runs/v41/h20-paper/records/2026121412.json": "5e1733c9a31c20f618283ce9a29cdf902d1ce1140d8b81b9b2afedbb6afaf06f",
+      "runs/v41/h51-book.csv": "39f06674b6a79f896318e3e29cffbe61e1d53e225efe91ae5fe37bba304a4402",
+      "runs/v41/h51-limits.csv": "c26aa8ed5a8420ec54347ceac29139f8519edad4498b7486b8c9d0fdd3f59f45",
+      "runs/v41/h51-parity.csv": "d9a790e15545ecd1c06f5c590e2b9620bee42ca995316858ba42e734bedbb3d6",
+      "runs/v41/h51-results.csv": "4575222b8e644c7a2c9b9919324f6bb762cc431821fcbf91c3c60e3501cc5189",
+      "runs/v41/h51-risk.csv": "a2059e9ba77fb1cb8001adaa08c33fb19455bd94817767afbff3c48fac5d7e52",
+      "runs/v41/h51-units.csv": "159ab41e761a8006ce818368093dde50be02ebbdc82c4ac9b7ef25624085664e",
+      "scripts/v41_budget.py": "668881d7c8723af40d88e6216f372506fb5b0d51a995dba81c1c863eaeed6e0f",
+      "scripts/v41_h51_ledger.py": "bd409a9933ac4e7cfe125ab5bc94ae686d50b0b0f22080884582da6808ed6d22",
+      "scripts/v41_h51_paper.py": "2eb7a6aa5c88cef8a85250861672f470931364069c8cb6aa1f9207cffed77835",
+      "scripts/v41_h51_parity.py": "eb26023426d9d1edcefc262a6629d609a355b847620713e1def2cbcf62d02e9a",
+      "scripts/v41_paper_bars.py": "ca072203bd94c55e7757e942b67722a62819603b7e7deb679a660e1745236160",
+      "scripts/v41_trigger.py": "7c932b1e10cefe9c5aa0a1328499861f7c25fdc9ad16ba0a17ec1eb16e3d7167"
+    },
+    "live_orders": false,
+    "opening_equity": 10000,
+    "risk_fraction": 0.0025,
+    "seed": "2026-12-14 12:00:00+00:00",
+    "slots": 10,
+    "total_fraction": 0.025
+  },
+  "warmup": "a6a7ccd69a59a032e9a32a48e93103ad1806183a83e476ac233badf194763403"
+}
