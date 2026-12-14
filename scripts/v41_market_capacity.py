@@ -29,7 +29,7 @@ def inspect(d,name="h28"):
     for t in d.itertuples():
         for side,ts,price in [("sell",t.entry,t.first),("buy",t.exit-MIN,t.price)]:
             rows.append(dict(symbol=t.symbol,entry=t.entry,stamp=ts,side=side,price=price,
-                             quantity=t.risk/(.06*t.peak),reason="entry" if side=="sell" else t.reason))
+                             quantity=t.risk/getattr(t,"unit",.06*t.peak),reason="entry" if side=="sell" else t.reason))
     events = pd.DataFrame(rows)
     audit = []
     for (s,m),g in events.groupby(["symbol",events.stamp.dt.strftime("%Y-%m")]):

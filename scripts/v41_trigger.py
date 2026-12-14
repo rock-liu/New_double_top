@@ -54,7 +54,7 @@ class ReferenceActive(Active):
         self.path.append((self.pnl(self.mark)+self.carry-self.cost-self.drag)/self.risk)
 
 
-def active_trial(stamp,peak,slip,load,end,*,delay=0,fixed=False):
+def active_trial(stamp,peak,slip,load,end,*,delay=0,fixed=False,paper_end=None):
     if delay not in (0,1) or (fixed and delay!=1):
         raise ValueError("unsupported minute delay")
     pos = None
@@ -74,8 +74,12 @@ def active_trial(stamp,peak,slip,load,end,*,delay=0,fixed=False):
             if closed is not None:
                 return closed
         ts += FOUR
-    if pos is None or end!=END:
+    if pos is None or end!=(END if paper_end is None else paper_end):
         raise ValueError(f"unresolved before sample end at {end} after {stamp}")
+    if paper_end is not None:
+        return dict(entry=pos.stamp,first=pos.first,reason="open",peak=pos.peak,
+                    stop=pos.stop,exit_next=pos.exit_next,unrealized=pos.path[-1],
+                    open_drag=pos.drag/pos.risk)
     return dict(entry=pos.stamp,first=pos.first,reason="open",unrealized=pos.path[-1])
 
 
@@ -84,8 +88,12 @@ def one(job,source=offers,*,delay=0,fixed=False):
     early,late = EarlyLoader(sym),Loader(sym,None)
     def load(ts):
         return (early if ts<CUT else late)(ts)
+    return generate(sym,history(job),load,source,delay=delay,fixed=fixed)
+
+
+def generate(sym,bars,load,source=offers,*,delay=0,fixed=False,start=None,paper_end=None):
     plans,events = [],[]
-    for part in tradable([history(job)]):
+    for part in tradable([bars]):
         if len(part)<86:
             continue
         m = Market(part,load)
@@ -96,15 +104,19 @@ def one(job,source=offers,*,delay=0,fixed=False):
             def block(ts):
                 return m.block(m.bars.index.get_loc(ts))[:2]
             peak = m.c[anchor]
-            row = active_trial(stamp,peak,CFG.slippage_rate(m.qv[t]),block,end,delay=delay,fixed=fixed)
+            row = active_trial(stamp,peak,CFG.slippage_rate(m.qv[t]),block,end,delay=delay,
+                               fixed=fixed,paper_end=paper_end)
             if row is None:
                 return None
             row.update(symbol=symbol,placed=stamp,anchor=m.bars.index[anchor])
-            events.append(row)
+            if start is None or stamp>=start:
+                events.append(row)
             # offers() expects the watched level; only the ledger stores the execution price.
             return SimpleNamespace(first=.95*peak,anchor=row["anchor"],exit=row.get("exit",end))
         for order in source(m,sym,None,set(),execute):
             stamp = order["placed"]
+            if start is not None and stamp<start:
+                continue
             cap = volume[part.index.get_loc(stamp)]/28800*.06*order["limit"]/.95
             plans.append((sym,stamp,order["limit"],order["previous_close"],cap))
     return plans,events

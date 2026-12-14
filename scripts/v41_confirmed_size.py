@@ -16,8 +16,8 @@ def cap_for(bar,peak,prior):
     return min(prior,(v-b)*.05*.06*peak)
 
 
-def sources(d):
-    stamps = d.entry-MIN
+def sources(d,delay=0):
+    stamps = d.entry-(1+delay)*MIN
     tasks = sorted(set(zip(d.symbol,stamps.dt.date)))
     for n in (5,3,1):
         with ThreadPoolExecutor(n) as pool:
@@ -29,24 +29,25 @@ def sources(d):
     raise ValueError(f"missing days {tasks[:10]}")
 
 
-def capacity(d):
-    sources(d)
+def capacity(d,delay=0,prefix="h46"):
+    sources(d,delay)
     rows = []
     for (s,m),g in d.groupby(["symbol",d.placed.dt.strftime("%Y-%m")]):
         monthly = (minutes if g.placed.min()<CUT else minute)(s,m)
-        for day,byday in g.groupby((g.entry-MIN).dt.date):
+        for day,byday in g.groupby((g.entry-(1+delay)*MIN).dt.date):
             frame,digest = daily(s,day)
             for t in byday.itertuples():
-                ts = t.entry-MIN
+                ts = t.entry-(1+delay)*MIN
                 b = frame.loc[ts]
                 cols = ["open","high","low","close"]
                 np.testing.assert_allclose(b[cols],monthly.loc[ts,cols],rtol=1e-12,atol=0)
-                rows.append(dict(idx=t.Index,symbol=s,entry=t.entry,observed=ts,prior=t.cap,
+                extra = {"confirm_close":b.close} if delay else {}
+                rows.append(dict(idx=t.Index,symbol=s,entry=t.entry,observed=ts,prior=t.cap,**extra,
                     sell_volume=b.volume-b.taker_buy_volume,cap=cap_for(b,t.peak,t.cap),sha256=digest))
     result = pd.DataFrame(rows).set_index("idx").loc[d.index]
     if not result.entry.equals(d.entry) or not result.symbol.equals(d.symbol):
         raise ValueError("misaligned risk caps")
-    result.to_csv(OUT/"h46-limits.csv",index=False)
+    result.to_csv(OUT/f"{prefix}-limits.csv",index=False)
     return result
 
 

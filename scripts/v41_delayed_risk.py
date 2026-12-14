@@ -11,7 +11,7 @@ def exposure(book):
     b["decision"] = pd.to_datetime(b.placed,utc=True)
     if not (b.entry-b.decision).eq(MIN).all() or not b.exit.is_monotonic_increasing:
         raise ValueError("invalid ledger clock")
-    b["ratio"] = ((1.01*b.peak-b["first"])/(.06*b.peak)).clip(lower=0)
+    b["ratio"] = ((1.01*b.peak-b["first"])/b.get("unit",.06*b.peak)).clip(lower=0)
     b["distance_risk"] = b.risk*b.ratio
     stamps = sorted(set(b.decision)|set(b.entry)|set(b.exit))
     rows = []

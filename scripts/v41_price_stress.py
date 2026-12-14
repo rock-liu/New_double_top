@@ -27,7 +27,7 @@ def scenarios(d):
     events = []
     for t in d.itertuples():
         for leg,ts,p in [("entry",t.entry,t.first),("exit",t.exit-MIN,t.price)]:
-            events.append(dict(idx=t.Index,symbol=t.symbol,stamp=ts,leg=leg,p=p,quantity=t.risk/(.06*t.peak),
+            events.append(dict(idx=t.Index,symbol=t.symbol,stamp=ts,leg=leg,p=p,quantity=t.risk/getattr(t,"unit",.06*t.peak),
                                stop=leg=="exit" and t.reason=="stop"))
     panel = pd.DataFrame(events)
     rows = []
@@ -45,7 +45,7 @@ def scenarios(d):
 
 def reprice(book,first,last):
     d = book.copy()
-    risk = d.peak*.06
+    risk = d.get("unit",d.peak*.06)
     rate = d.slip*risk/(d["first"]+d.price)
     if (not first.index.equals(d.index) or not last.index.equals(d.index)
             or not np.isfinite([first,last,rate]).all() or (rate<0).any()):
