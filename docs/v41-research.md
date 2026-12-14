@@ -546,3 +546,7 @@ H58 以 4H 信号共振为因果可识别的分组。每个 4H 区块只接受�
 ## H59 首次合约限制快照 · 2026-12-15
 
 北京时间 07:51:39 留存 521 个合约的公开限制，重复读取并核对哈希通过。519 个 TRADING，HEIUSDT 和 MOVRUSDT 为 SETTLING。快照前的确认没有可用事前限制记录，任何对应成交须标记缺失。采集运行 python -m scripts.v41_paper_grid --capture，复核运行 python -m scripts.v41_paper_grid。当前仅完成快照核验，待前向成交验证。[币安公开接口](https://developers.binance.com/en/docs/catalog/core-trading-derivatives-trading-usd-s-m-futures/api/rest-api/market-data)
+
+## 冻结组数据事件 · 2026-12-15
+
+北京时间约 07:53 从公开 4H 接口复核，HEIUSDT 与 MOVRUSDT 最后一根非零量 K 线均从 12 月 14 日 16:00 开始。两币从当日 20:00 开始的三根 4H 均为零量，并与合约限制快照的 SETTLING 状态一致。零量属于需审计的冻结名单事件，不能作为正常交易区块计入覆盖。保留 H51 锁、种子和已有记录。若另建候选，须在新前向样本前冻结下架规则，并验证停牌前挂单释放、持仓现金结算及历史退市数据。
