@@ -77,3 +77,16 @@ def test_delayed_entry_does_not_condition_on_intermediate_prices():
     clock = activate(signal,delay=1)
     assert clock.placed.iloc[0]==T+238*MIN
     assert clock.entry.iloc[0]==T+239*MIN
+
+
+def test_cap_only_uses_sell_flow_at_confirmation():
+    from types import SimpleNamespace
+    from scripts.v41_confirmed_size import cap_for
+    bar = SimpleNamespace(volume=100.,taker_buy_volume=80.,high=96.,close=95.)
+    assert cap_for(bar,100.,25.)==pytest.approx(6.)
+    assert cap_for(bar,100.,2.)==2.
+    bar.taker_buy_volume = 100.
+    assert cap_for(bar,100.,25.)==0.
+    bar.taker_buy_volume = 101.
+    with pytest.raises(ValueError):
+        cap_for(bar,100.,25.)
