@@ -10,10 +10,12 @@ LAST = pd.Timestamp("2026-09-30",tz="UTC")
 KEY = ["symbol","placed"]
 
 
-def raw(m,symbol,execute):
+def raw(m,symbol,execute,*,max_age=None):
     state,t,deadline = "idle",85,0
     q = m.bars.quote_volume.to_numpy()
     while t<len(m.c):
+        if state!="idle" and max_age is not None and t-anchor>max_age:
+            state = "idle"
         if state=="idle":
             i = m.triggers.searchsorted(t)
             if i==len(m.triggers):
