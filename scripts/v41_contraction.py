@@ -25,7 +25,8 @@ def raw(m,symbol,execute):
         def decay(i):
             return _decay_ok(m.dif[i],m.dea[i],m.dif[anchor],m.dea[anchor],PLANS["primary"].ratio)
         if state=="ready" and t<=deadline and m.c[t-1]<.95*peak and decay(t-1):
-            yield dict(placed=m.bars.index[t],limit=.95*peak,previous_close=m.c[t-1],
+            yield dict(placed=m.bars.index[t],anchor_time=m.bars.index[anchor],
+                       limit=.95*peak,previous_close=m.c[t-1],
                        shrink=bool(q[t-1]<=q[t-7:t-1].mean()))
             if m.h[t]>=.95*peak:
                 trade = execute(m,symbol,t,anchor)
