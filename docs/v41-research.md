@@ -542,3 +542,7 @@ H58 以 4H 信号共振为因果可识别的分组。每个 4H 区块只接受�
 ## H56 全体止损核验 · 2026-12-15
 
 318 个止损全部通过逐笔与分钟档核对。触发后 1 秒、10 秒、原分钟剩余及 60 秒同向量不足分别 43、7、3、1 笔。194 笔的压力价格高于原模型，平均增加 7.24bp，95 分位 29.26bp。固定数量并保留原滑点，止损重估后全期 379 笔 +0.28797R，[0.05376,0.52218]，回撤 4.36%，模拟触线 0/10000。叠加六个开盘异常后，全期 +0.24762R，[0.01740,0.47783]，回撤 7.01%，双滑点 +0.21566R。后段 235 笔 +0.09281R，[−0.09486,0.28048]，回撤 8.29%，触线 0/10000。执行风险仍使后段低于净期望门槛。运行 python -m scripts.v41_stop_stress 可重算。[覆盖](../runs/v41/h56-coverage.csv) · [结果](../runs/v41/h56-impact.csv)
+
+## H59 首次合约限制快照 · 2026-12-15
+
+北京时间 07:51:39 留存 521 个合约的公开限制，重复读取并核对哈希通过。519 个 TRADING，HEIUSDT 和 MOVRUSDT 为 SETTLING。快照前的确认没有可用事前限制记录，任何对应成交须标记缺失。采集运行 python -m scripts.v41_paper_grid --capture，复核运行 python -m scripts.v41_paper_grid。当前仅完成快照核验，待前向成交验证。[币安公开接口](https://developers.binance.com/en/docs/catalog/core-trading-derivatives-trading-usd-s-m-futures/api/rest-api/market-data)
