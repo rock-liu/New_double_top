@@ -31,7 +31,9 @@ class Active(Position):
         return super().step(ts,bar,rate,timeout)
 
 
-def active_trial(stamp,peak,slip,load,end):
+def active_trial(stamp,peak,slip,load,end,*,delay=0):
+    if delay not in (0,1):
+        raise ValueError("unsupported minute delay")
     pos = None
     ts = stamp
     while ts+FOUR<=end:
@@ -39,9 +41,9 @@ def active_trial(stamp,peak,slip,load,end):
         offset = 0
         if pos is None:
             hit = next((i for i,row in enumerate(block) if crosses(row[1],.95*peak)),None)
-            if hit is None or hit==239 or block[hit,3]>=1.01*peak:
+            if hit is None or hit+1+delay>=240 or block[hit,3]>=1.01*peak:
                 return None
-            offset = hit+1
+            offset = hit+1+delay
             pos = Active(peak,ts+offset*MIN,block[offset,0],slip)
         for i in range(offset,240):
             now = ts+i*MIN
@@ -54,7 +56,7 @@ def active_trial(stamp,peak,slip,load,end):
     return dict(entry=pos.stamp,first=pos.first,reason="open",unrealized=pos.path[-1])
 
 
-def one(job,source=offers):
+def one(job,source=offers,*,delay=0):
     sym = job[0]
     early,late = EarlyLoader(sym),Loader(sym,None)
     def load(ts):
@@ -71,7 +73,7 @@ def one(job,source=offers):
             def block(ts):
                 return m.block(m.bars.index.get_loc(ts))[:2]
             peak = m.c[anchor]
-            row = active_trial(stamp,peak,CFG.slippage_rate(m.qv[t]),block,end)
+            row = active_trial(stamp,peak,CFG.slippage_rate(m.qv[t]),block,end,delay=delay)
             if row is None:
                 return None
             row.update(symbol=symbol,placed=stamp,anchor=m.bars.index[anchor])
@@ -85,13 +87,13 @@ def one(job,source=offers):
     return plans,events
 
 
-def replay():
+def replay(*,delay=0):
     jobs = inventory()
     records = {}
     for n in (4,2,1):
         pending = []
         with ThreadPoolExecutor(n) as pool:
-            queue = [(job,pool.submit(one,job)) for job in jobs]
+            queue = [(job,pool.submit(one,job,delay=delay)) for job in jobs]
             for i,(job,future) in enumerate(queue,1):
                 try:
                     records[job[0]] = future.result()
@@ -114,9 +116,9 @@ def replay():
     for row in events:
         if row["reason"]=="open":
             print("unresolved parent",row["symbol"],row["placed"],flush=True)
-    if d.entry.notna().ne(d.exit.notna()).any():
+    if not delay and d.entry.notna().ne(d.exit.notna()).any():
         raise ValueError("unresolved eligible position requires an open ledger")
-    d.to_parquet(CACHE/"h27-market.parquet",index=False)
+    d.to_parquet(CACHE/("h44-market.parquet" if delay else "h27-market.parquet"),index=False)
     return d
 
 

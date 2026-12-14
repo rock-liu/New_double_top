@@ -42,3 +42,38 @@ def test_confirmation_rejects_bad_prior_ranking():
                                 priority=0.,previous_close=90.,limit=95.)])
     with pytest.raises(AssertionError):
         activate(frame)
+
+
+def test_carry_includes_exit_minute_but_excludes_entry_minute():
+    import numpy as np
+    from types import SimpleNamespace
+    from scripts.v41_confirmed_carry import adjustment
+    t = SimpleNamespace(entry=T,exit=T+121*MIN,path=np.zeros(120),symbol="TEST",peak=100.,funding=0.)
+    frame = pd.DataFrame(dict(trade=100.,mark=[101.,102.,101.],rate=[.1,.01,-.01]),
+                         index=pd.date_range(T,periods=3,freq="h"))
+    details,path = adjustment(t,frame)
+    assert details["events"]==2 and details["difference"]==0.
+    assert details["delta"]==pytest.approx(.01/6)
+    assert path[59]==0. and path[60]==path[-1]==pytest.approx(.02/6)
+    frame.iloc[-1,1] = np.nan
+    assert adjustment(t,frame)[1] is None
+
+
+def test_delayed_entry_does_not_condition_on_intermediate_prices():
+    import numpy as np
+    from scripts.v41_trigger import active_trial
+    def run(b):
+        return active_trial(T,100.,.001,lambda ts:(b,{}),T+FOUR,delay=1)
+    b = np.tile([90.,94.,88.,90.],(240,1))
+    b[238,1] = 98.
+    assert run(b) is None
+    b[237,1] = 98.
+    b[238] = [96.,130.,10.,105.]
+    b[239] = [103.,104.,99.,102.]
+    row = run(b)
+    assert row["entry"]==T+239*MIN and row["reason"]=="stop" and row["first"]==103.
+    signal = pd.DataFrame([dict(symbol="TEST",entry=row["entry"],placed=T,exit=T+FOUR,
+                                limit=95.,previous_close=90.,priority=-(95./90.-1))])
+    clock = activate(signal,delay=1)
+    assert clock.placed.iloc[0]==T+238*MIN
+    assert clock.entry.iloc[0]==T+239*MIN

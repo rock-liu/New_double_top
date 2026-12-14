@@ -20,47 +20,50 @@ def confirmed(prefix,placed,peak):
     return bool(hit[-1] and not hit[:-1].any() and prefix.close.iloc[-1]<1.01*peak)
 
 
-def check_group(job):
+def check_group(job,delay=0):
     (symbol,month),d = job
     tape = (minutes if d.placed.min()<CUT else minute)(symbol,month)
     for t in d.itertuples():
-        if not confirmed(tape.loc[t.placed:t.entry-MIN],t.placed,t.peak):
+        if not confirmed(tape.loc[t.placed:t.entry-(1+delay)*MIN],t.placed,t.peak):
             raise ValueError(f"first cross mismatch {symbol} {t.placed}")
         if tape.at[t.entry,"open"]!=t.first:
             raise ValueError(f"next minute mismatch {symbol} {t.placed}")
     return len(d)
 
 
-def activate(d):
+def activate(d,delay=0):
     if (d.entry.isna().any() or d.exit.isna().any() or d.duplicated(["symbol","placed"]).any()
-            or (d.exit<=d.entry).any() or (d.entry<=d.placed).any()
+            or (d.exit<=d.entry).any() or (d.entry<=d.placed+delay*MIN).any()
             or d.entry.dt.floor("4h").ne(d.placed).any()
             or not d.entry.dt.floor("min").equals(d.entry)):
         raise ValueError("invalid trigger clock")
     g = nearest(d)
     np.testing.assert_allclose(g.priority,d.priority,rtol=0,atol=0)
     g["window"] = g.placed
-    g["placed"] = g.entry
+    g["placed"] = g.entry-delay*MIN
     return g
 
 
-def audit(d):
+def audit(d,delay=0):
     np.testing.assert_allclose(d.limit,.95*d.peak,rtol=1e-14,atol=0)
     groups = d.groupby(["symbol",d.placed.dt.strftime("%Y-%m")])
     with ThreadPoolExecutor(4) as pool:
-        if sum(pool.map(check_group,groups))!=len(d):
+        if sum(pool.map(lambda job: check_group(job,delay),groups))!=len(d):
             raise ValueError("incomplete trigger audit")
 
 
-def attribution(a,name,baseline):
+def attribution(a,name,baseline,*,by_decision=False):
     old = pd.read_csv(OUT/f"{baseline}-book.csv",parse_dates=["entry"],float_precision="round_trip")
     cols = KEY+["risk","r"]
-    diff = a[cols].merge(old[cols],on=KEY,how="outer",validate="1:1",indicator=True,
+    current = a.assign(entry=a.placed) if by_decision else a
+    diff = current[cols].merge(old[cols],on=KEY,how="outer",validate="1:1",indicator=True,
                          suffixes=("","_old"))
     diff["change"] = diff.pop("_merge").map(dict(left_only="added",right_only="lost",both="same"))
     same = diff.change=="same"
     if baseline=="h27":
         np.testing.assert_allclose(diff.r[same],diff.r_old[same],rtol=0,atol=0)
+    if by_decision:
+        diff = diff.rename(columns={"entry":"decision"})
     diff.to_csv(OUT/f"{name}-changes.csv",index=False)
     print(diff.groupby("change",observed=True).agg(n=("symbol","size"),mean=("r","mean"),prior=("r_old","mean")))
     btc = history(next(j for j in inventory() if j[0]=="BTCUSDT")).close
