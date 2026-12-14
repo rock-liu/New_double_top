@@ -9,10 +9,10 @@ from scripts.v4_data import minute
 from dtbacktest.v4 import CFG,MIN
 
 
-def load_book():
-    book = pd.read_csv(OUT/"h27-book.csv",parse_dates=["entry","exit"],float_precision="round_trip")
+def load_book(name="h27",source="h27"):
+    book = pd.read_csv(OUT/f"{name}-book.csv",parse_dates=["entry","exit"],float_precision="round_trip")
     cols = ["symbol","entry","peak","first","price","slip","fee","funding","path","mae","mfe"]
-    trades = pd.read_parquet(CACHE/"h27-market.parquet",columns=cols).dropna(subset=["entry"])
+    trades = pd.read_parquet(CACHE/f"{source}-market.parquet",columns=cols).dropna(subset=["entry"])
     d = book.merge(trades,on=["symbol","entry"],how="left",validate="1:1")
     if d.peak.isna().any() or d.second.notna().any():
         raise ValueError("invalid execution ledger")
@@ -23,7 +23,7 @@ def load_book():
     return d
 
 
-def inspect(d):
+def inspect(d,name="h28"):
     download(d)
     rows = []
     for t in d.itertuples():
@@ -51,7 +51,7 @@ def inspect(d):
                                   ratio=t.quantity/qty if qty else np.inf,
                                   above_direction=t.quantity>qty,above_total=t.quantity>b.volume,sha256=digest))
     result = events.join(pd.DataFrame(audit).set_index("idx"),validate="1:1")
-    result.to_csv(OUT/"h28-market-capacity.csv",index=False)
+    result.to_csv(OUT/f"{name}-market-capacity.csv",index=False)
     print(result.groupby("side").agg(n=("ratio","size"),maximum=("ratio","max"),
            above_direction=("above_direction","sum"),above_total=("above_total","sum")))
     print(result[result.above_direction][["symbol","stamp","side","ratio"]].head(10))
@@ -66,7 +66,7 @@ def stress(book,k):
     return g
 
 
-def costs(book):
+def costs(book,prefix="h28"):
     output = []
     for k in [1,2,4]:
         d = stress(book,k)
@@ -78,7 +78,7 @@ def costs(book):
             output.append(dict(slippage=k,period=name,**info,mean_fee=g.fee.mean(),
                                mean_funding=g.funding.mean(),mean_slip=k*g.slip.mean()))
     x = pd.DataFrame(output)
-    x.to_csv(OUT/"h28-costs.csv",index=False)
+    x.to_csv(OUT/f"{prefix}-costs.csv",index=False)
     print(x.round(5).to_string(index=False),flush=True)
 
 

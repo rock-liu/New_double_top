@@ -60,8 +60,9 @@ def reprice(book,first,last):
     return d
 
 
-def main():
-    book = load_book()
+def main(book=None,prefix="h30"):
+    if book is None:
+        book = load_book()
     check = reprice(book,book["first"],book.price)
     np.testing.assert_allclose(check.r,book.r,rtol=1e-11,atol=1e-12)
     a = scenarios(book)
@@ -74,7 +75,7 @@ def main():
             stats.pop("affected")
             rows.append(dict(scenario=name,period=period,**stats))
     table = pd.DataFrame(rows)
-    table.to_csv(OUT/"h30-prices.csv",index=False)
+    table.to_csv(OUT/f"{prefix}-prices.csv",index=False)
     print(table.round(6).to_string(index=False))
 
 
