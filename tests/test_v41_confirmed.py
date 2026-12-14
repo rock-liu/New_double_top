@@ -90,3 +90,60 @@ def test_cap_only_uses_sell_flow_at_confirmation():
     bar.taker_buy_volume = 101.
     with pytest.raises(ValueError):
         cap_for(bar,100.,25.)
+
+
+def test_fixed_targets_use_reference_levels_and_actual_trade_cashflows():
+    import numpy as np
+    from scripts.v41_trigger import active_trial,CFG
+    b = np.tile([90.,94.,89.,90.],(240,1))
+    b[0,1] = 96.
+    b[2] = [92.,99.,88.,90.]
+    b[3] = [90.,96.,88.,91.]
+    def run():
+        return active_trial(T,100.,.001,lambda ts:(b,{}),T+FOUR,delay=1,fixed=True)
+    pos = run()
+    assert pos["entry"]==T+2*MIN and pos["be_time"]==T+3*MIN
+    assert pos["first"]==92 and pos["price"]==95 and pos["reason"]=="stop"
+    assert pos["r"]==pytest.approx((-3-187*(CFG.taker_fee+.001))/6)
+    b[3] = [90.,94.,65.,70.]
+    b[4] = [71.,75.,60.,64.]
+    pos = run()
+    assert pos["price"]==71 and pos["reason"]=="tp_market"
+    assert pos["r"]==pytest.approx((21-163*(CFG.taker_fee+.001))/6)
+    b[3,1] = 96.
+    assert run()["reason"]=="stop"
+
+
+def test_timing_pair_rejects_different_peak():
+    from scripts.v41_timing_effect import pair
+    d = pd.DataFrame([dict(symbol="TEST",decision=T,anchor=T-FOUR,peak=100.)])
+    with pytest.raises(ValueError,match="reference"):
+        pair(d,d.assign(peak=101.))
+
+
+def test_paper_cross_requires_a_complete_ordered_window():
+    import numpy as np
+    from scripts.v41_paper_bars import check
+    rows = []
+    for i in range(240):
+        stamp = (T+i*MIN).value//10**6
+        rows.append([stamp,90,96 if i==10 else 95,88,90,1,stamp+59999,90,1,0,0,0])
+    bar = np.array([90,96,88,90,240,21600])
+    assert check(rows,T,bar,95)["first_cross"]==str(T+10*MIN)
+    with pytest.raises(ValueError):
+        check(rows[:-1],T,bar,95)
+    rows[1] = rows[0]
+    with pytest.raises(ValueError):
+        check(rows,T,bar,95)
+
+
+def test_gap_risk_counts_waiting_orders_and_releases_settled_slots():
+    from scripts.v41_delayed_risk import exposure
+    b = pd.DataFrame([dict(symbol="TEST",placed=t,entry=t+MIN,exit=t+2*MIN,peak=100.,
+        first=89.,risk=25.,r=-2.,balance=bal) for t,bal in [(T,9950.),(T+2*MIN,9900.)]])
+    b.loc[1,"risk"] = 24.
+    b.loc[1,"balance"] = 9902.
+    values = exposure(b)
+    assert values["max_r"]==pytest.approx(2.)
+    assert values["max_single"]==values["max_initial"]==pytest.approx(.005)
+    assert values["max_plan"]==pytest.approx(.0025)

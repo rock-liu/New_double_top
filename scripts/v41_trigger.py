@@ -31,8 +31,31 @@ class Active(Position):
         return super().step(ts,bar,rate,timeout)
 
 
-def active_trial(stamp,peak,slip,load,end,*,delay=0):
-    if delay not in (0,1):
+class ReferenceActive(Active):
+    """H48 only. Reference levels change, actual P&L and costs still use executed prices."""
+    def step(self,ts,bar,rate=0.,timeout=False):
+        if self.exit_next or timeout:
+            return super().step(ts,bar,rate,timeout)
+        o,h,l,self.mark = bar
+        if ts>self.stamp:
+            self.carry += rate*self.qty*o
+        stopped = h>=self.stop
+        worst = max(o,self.stop) if stopped else h
+        self.mae = max(self.mae,-self.pnl(worst)/self.risk)
+        if stopped:
+            return self.close(ts,worst,"stop")
+        target = .65*self.peak
+        self.mfe = max(self.mfe,self.pnl(max(target,l))/self.risk)
+        if l<=target:
+            return self.close(ts,target,"tp")
+        if self.be_time is None and l<=.89*self.peak:
+            self.stop = .95*self.peak
+            self.be_time = ts+MIN
+        self.path.append((self.pnl(self.mark)+self.carry-self.cost-self.drag)/self.risk)
+
+
+def active_trial(stamp,peak,slip,load,end,*,delay=0,fixed=False):
+    if delay not in (0,1) or (fixed and delay!=1):
         raise ValueError("unsupported minute delay")
     pos = None
     ts = stamp
@@ -44,7 +67,7 @@ def active_trial(stamp,peak,slip,load,end,*,delay=0):
             if hit is None or hit+1+delay>=240 or block[hit,3]>=1.01*peak:
                 return None
             offset = hit+1+delay
-            pos = Active(peak,ts+offset*MIN,block[offset,0],slip)
+            pos = (ReferenceActive if fixed else Active)(peak,ts+offset*MIN,block[offset,0],slip)
         for i in range(offset,240):
             now = ts+i*MIN
             closed = pos.step(now,block[i],rates.get(i,0.),now>=pos.expires)
@@ -56,7 +79,7 @@ def active_trial(stamp,peak,slip,load,end,*,delay=0):
     return dict(entry=pos.stamp,first=pos.first,reason="open",unrealized=pos.path[-1])
 
 
-def one(job,source=offers,*,delay=0):
+def one(job,source=offers,*,delay=0,fixed=False):
     sym = job[0]
     early,late = EarlyLoader(sym),Loader(sym,None)
     def load(ts):
@@ -73,7 +96,7 @@ def one(job,source=offers,*,delay=0):
             def block(ts):
                 return m.block(m.bars.index.get_loc(ts))[:2]
             peak = m.c[anchor]
-            row = active_trial(stamp,peak,CFG.slippage_rate(m.qv[t]),block,end,delay=delay)
+            row = active_trial(stamp,peak,CFG.slippage_rate(m.qv[t]),block,end,delay=delay,fixed=fixed)
             if row is None:
                 return None
             row.update(symbol=symbol,placed=stamp,anchor=m.bars.index[anchor])
@@ -87,13 +110,13 @@ def one(job,source=offers,*,delay=0):
     return plans,events
 
 
-def replay(*,delay=0):
+def replay(*,delay=0,fixed=False):
     jobs = inventory()
     records = {}
     for n in (4,2,1):
         pending = []
         with ThreadPoolExecutor(n) as pool:
-            queue = [(job,pool.submit(one,job,delay=delay)) for job in jobs]
+            queue = [(job,pool.submit(one,job,delay=delay,fixed=fixed)) for job in jobs]
             for i,(job,future) in enumerate(queue,1):
                 try:
                     records[job[0]] = future.result()
@@ -118,7 +141,8 @@ def replay(*,delay=0):
             print("unresolved parent",row["symbol"],row["placed"],flush=True)
     if not delay and d.entry.notna().ne(d.exit.notna()).any():
         raise ValueError("unresolved eligible position requires an open ledger")
-    d.to_parquet(CACHE/("h44-market.parquet" if delay else "h27-market.parquet"),index=False)
+    name = "h48" if fixed else ("h44" if delay else "h27")
+    d.to_parquet(CACHE/f"{name}-market.parquet",index=False)
     return d
 
 

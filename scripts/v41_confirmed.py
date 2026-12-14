@@ -56,6 +56,8 @@ def attribution(a,name,baseline,*,by_decision=False):
     old = pd.read_csv(OUT/f"{baseline}-book.csv",parse_dates=["entry"],float_precision="round_trip")
     cols = KEY+["risk","r"]
     current = a.assign(entry=a.placed) if by_decision else a
+    if by_decision:
+        old["entry"] = pd.to_datetime(old.placed,utc=True)
     diff = current[cols].merge(old[cols],on=KEY,how="outer",validate="1:1",indicator=True,
                          suffixes=("","_old"))
     diff["change"] = diff.pop("_merge").map(dict(left_only="added",right_only="lost",both="same"))
