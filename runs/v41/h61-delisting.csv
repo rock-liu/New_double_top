@@ -1,0 +1,3 @@
+symbol,source,public_by,entry_cutoff,scheduled_settlement,paper_start,entry_allowed,status_at_start,price_verified
+HEIUSDT,https://www.binance.com/en-AE/support/announcement/detail/a9b5f94d2f3b4c8c9acf1ce01aae75de,2026-12-09 00:00:00+00:00,2026-12-14 08:30:00+00:00,2026-12-14 09:00:00+00:00,2026-12-14 16:00:00+00:00,False,unpriced_settlement,False
+MOVRUSDT,https://www.binance.com/en-AE/support/announcement/detail/a9b5f94d2f3b4c8c9acf1ce01aae75de,2026-12-09 00:00:00+00:00,2026-12-14 08:30:00+00:00,2026-12-14 09:00:00+00:00,2026-12-14 16:00:00+00:00,False,unpriced_settlement,False
