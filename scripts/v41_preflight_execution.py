@@ -4,7 +4,7 @@ from scripts.v41_wait_rebuilt import sized_signals, BASE, OUT, BEGIN, CUT, END, 
 from scripts.v41_wait_size_feedback import scenario
 
 
-def main(regime_risk=False):
+def main(regime_risk=False, wait_close_risk=False):
     g=sized_signals()
     roster=set(pd.read_csv(BASE/"seed.csv").symbol)
     exclusions=set(pd.read_csv(OUT/"h96-preflight.csv").symbol)
@@ -34,6 +34,13 @@ def main(regime_risk=False):
     if regime_risk:
         rising = g.window.map(lambda t:regime(t,btc)=="up")
         choices.append(("joint_up_half",.0125,g.index[g.rate.lt(0)|rising]))
+    if wait_close_risk:
+        panel=pd.read_csv(OUT/"h109-wait-close-panel.csv",parse_dates=["entry"])
+        flags=panel.set_index(["symbol","entry"]).fell_back
+        back=flags.reindex(pd.MultiIndex.from_frame(g[["symbol","entry"]]))
+        if len(flags)!=len(g) or not flags.index.is_unique or back.isna().any():
+            raise ValueError("incomplete wait-close panel")
+        choices.append(("joint_back_half",.0125,g.index[g.rate.lt(0)|back.to_numpy(dtype=bool)]))
     for arm,total,reduced in choices:
         a,k,short=scenario(g,table,caps,False,total_fraction=total,reduced_risk=reduced)
         b,k2,short2=scenario(g,table,caps,True,total_fraction=total,reduced_risk=reduced)
@@ -72,8 +79,9 @@ def main(regime_risk=False):
             output.append(dict(arm=arm,period=label,iterations=k,double_iterations=k2,
                                short_full=short,double_short_full=short2,**summarize(a,b,start)))
     result=pd.DataFrame(output)
-    if regime_risk:
-        result.to_csv(OUT/"h104-btc-risk.csv",index=False)
+    if regime_risk or wait_close_risk:
+        name="h110-wait-close-risk.csv" if wait_close_risk else "h104-btc-risk.csv"
+        result.to_csv(OUT/name,index=False)
         print(result[["arm","period","n","mean","lo","dd","stress_mean","usd","short_full"]]
               .round(5).to_string(index=False))
         return
@@ -102,6 +110,9 @@ def main(regime_risk=False):
 if __name__=="__main__":
     import argparse
     parser=argparse.ArgumentParser()
-    parser.add_argument("--regime-risk",action="store_true")
-    main(parser.parse_args().regime_risk)
+    group=parser.add_mutually_exclusive_group()
+    group.add_argument("--regime-risk",action="store_true")
+    group.add_argument("--wait-close-risk",action="store_true")
+    args=parser.parse_args()
+    main(args.regime_risk,args.wait_close_risk)
 
