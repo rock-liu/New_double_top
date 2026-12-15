@@ -7,7 +7,7 @@ from scripts.v41_trigger import (ReferenceActive, EarlyLoader, Loader, Market, C
                                   CACHE, FOUR, MIN)
 
 
-def scan(job):
+def scan(job, source=offers):
     symbol = job[0]
     early, late = EarlyLoader(symbol), Loader(symbol,None)
     rows = []
@@ -50,7 +50,7 @@ def scan(job):
             rows.append(row)
             return SimpleNamespace(first=.95*peak,anchor=row["anchor"],exit=result.get("exit",end))
 
-        plans = {order["placed"] for order in offers(market,symbol,None,set(),execution)}
+        plans = {order["placed"] for order in source(market,symbol,None,set(),execution)}
         for row in rows:
             if row["window"] in plans:
                 row["eligible"] = True

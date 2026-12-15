@@ -17,8 +17,8 @@ def size(row, bars):
     return unit, min(row.prior_qty,.05*min(sells))*unit, float(trigger.close)
 
 
-def sized_signals():
-    cand = pd.read_parquet(CACHE/"h73-mother.parquet")
+def sized_signals(archive="h73-mother.parquet"):
+    cand = pd.read_parquet(CACHE/archive)
     g = cand[cand.eligible.eq(True)].copy()
     if g.exit.isna().any() or not (g.entry-g.confirm).eq(3*MIN).all():
         raise ValueError("open position or broken data clock")
