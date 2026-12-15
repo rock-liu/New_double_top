@@ -1,0 +1,13 @@
+period,hour,winner,n,mean,ever_1r,within_hour,median_hit_min
+full,closed_before_landmark,False,32,-0.640151144371532,1,1,4.0
+full,closed_before_landmark,True,1,2.9455379360819722,1,1,3.0
+full,nonpositive,False,79,-0.7195212890800602,21,0,1090.0
+full,nonpositive,True,22,4.159755516463374,22,0,388.0
+full,positive,False,114,-0.5455397790396287,57,4,475.0
+full,positive,True,56,2.434669807725444,56,8,318.5
+later,closed_before_landmark,False,23,-0.6020384690317154,1,1,4.0
+later,closed_before_landmark,True,1,2.9455379360819722,1,1,3.0
+later,nonpositive,False,54,-0.7551910839923385,14,0,1167.0
+later,nonpositive,True,13,3.5993923804537697,13,0,842.0
+later,positive,False,80,-0.5711163605132831,39,4,482.0
+later,positive,True,33,2.2610549479495803,33,4,213.0
