@@ -29,6 +29,7 @@ def main(regime_risk=False):
     if not btc.index.to_series().diff().dropna().eq(FOUR).all():
         raise ValueError("incomplete BTC series")
     regimes=[]
+    paths=[]
     choices=[("standard",.025,()),("joint",.0125,g.index[g.rate.lt(0)])]
     if regime_risk:
         rising = g.window.map(lambda t:regime(t,btc)=="up")
@@ -38,6 +39,17 @@ def main(regime_risk=False):
         b,k2,short2=scenario(g,table,caps,True,total_fraction=total,reduced_risk=reduced)
         held=a[a.entry>=CUT].copy()
         held["usd"]=held.net*held.risk
+        for period,start in [("early",BEGIN),("later",CUT)]:
+            subset=a[a.entry<CUT] if period=="early" else held
+            buckets=pd.cut(subset.mfe,[-float("inf"),1,2,float("inf")],
+                           right=False,labels=["below_1R","1_to_2R","at_least_2R"])
+            for bucket,d in subset.groupby(buckets,observed=True):
+                losses=d[d.net<0]
+                paths.append(dict(arm=arm,period=period,max_favorable=bucket,n=len(d),
+                                  losses=len(losses),first_hour_losses=int(
+                                      (losses.exit-losses.entry).le(pd.Timedelta(hours=1)).sum()),
+                                  loss_r=losses.net.sum(),net_r=d.net.sum(),
+                                  loss_usd=(losses.risk*losses.net).sum()))
         held["regime"]=[regime(t,btc) for t in held.window]
         for name,d in held.groupby("regime"):
             regimes.append(dict(arm=arm,regime=name,n=len(d),mean=d.net.mean(),
@@ -72,6 +84,9 @@ def main(regime_risk=False):
     p.to_csv(OUT/"h102-symbol-year.csv",index=False)
     states=pd.DataFrame(regimes)
     states.to_csv(OUT/"h103-market-regime.csv",index=False)
+    path_table=pd.DataFrame(paths)
+    path_table.to_csv(OUT/"h105-exit-path.csv",index=False)
+    print(path_table[path_table.arm.eq("joint")].round(5).to_string(index=False))
     print(states.round(5).to_string(index=False))
     for arm,sub in p[p.year.eq(2025)].groupby("arm"):
         worst=sub.nsmallest(3,"sum_r")
