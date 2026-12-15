@@ -4,7 +4,7 @@ from scripts.v41_wait_rebuilt import sized_signals, BASE, OUT, BEGIN, CUT, END, 
 from scripts.v41_wait_size_feedback import scenario
 
 
-def main():
+def main(regime_risk=False):
     g=sized_signals()
     roster=set(pd.read_csv(BASE/"seed.csv").symbol)
     exclusions=set(pd.read_csv(OUT/"h96-preflight.csv").symbol)
@@ -29,7 +29,11 @@ def main():
     if not btc.index.to_series().diff().dropna().eq(FOUR).all():
         raise ValueError("incomplete BTC series")
     regimes=[]
-    for arm,total,reduced in [("standard",.025,()),("joint",.0125,g.index[g.rate.lt(0)])]:
+    choices=[("standard",.025,()),("joint",.0125,g.index[g.rate.lt(0)])]
+    if regime_risk:
+        rising = g.window.map(lambda t:regime(t,btc)=="up")
+        choices.append(("joint_up_half",.0125,g.index[g.rate.lt(0)|rising]))
+    for arm,total,reduced in choices:
         a,k,short=scenario(g,table,caps,False,total_fraction=total,reduced_risk=reduced)
         b,k2,short2=scenario(g,table,caps,True,total_fraction=total,reduced_risk=reduced)
         held=a[a.entry>=CUT].copy()
@@ -56,6 +60,11 @@ def main():
             output.append(dict(arm=arm,period=label,iterations=k,double_iterations=k2,
                                short_full=short,double_short_full=short2,**summarize(a,b,start)))
     result=pd.DataFrame(output)
+    if regime_risk:
+        result.to_csv(OUT/"h104-btc-risk.csv",index=False)
+        print(result[["arm","period","n","mean","lo","dd","stress_mean","usd","short_full"]]
+              .round(5).to_string(index=False))
+        return
     result.to_csv(OUT/"h98-preflight-execution.csv",index=False)
     years=pd.DataFrame(annual)
     years.to_csv(OUT/"h100-annual.csv",index=False)
@@ -76,5 +85,8 @@ def main():
 
 
 if __name__=="__main__":
-    main()
+    import argparse
+    parser=argparse.ArgumentParser()
+    parser.add_argument("--regime-risk",action="store_true")
+    main(parser.parse_args().regime_risk)
 
