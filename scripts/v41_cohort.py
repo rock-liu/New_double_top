@@ -17,10 +17,11 @@ def signals():
     return d
 
 
-def allocate(g, table, mode, double=False):
+def allocate(g, table, mode, double=False, *, reduced_risk=()):
     if mode not in ("h51", "h57", "h58") or not g.index.is_unique:
         raise ValueError("invalid policy or ids")
     outstanding, rows = [], []
+    reduced_risk = set(reduced_risk)
     day, last_window = None, None
     equity = 10000.
     skips = 0
@@ -52,7 +53,8 @@ def allocate(g, table, mode, double=False):
                 or universe.base_asset(t.symbol) in universe.excluded_bases(t.placed, table)
                 or any(o[1] == t.symbol for o in outstanding)):
             continue
-        amount = min(.0025 * equity, .025 * equity - sum(o[3] for o in outstanding), t.cap)
+        fraction = .00125 if t.Index in reduced_risk else .0025
+        amount = min(fraction * equity, .025 * equity - sum(o[3] for o in outstanding), t.cap)
         if amount <= 0:
             continue
         if (mode == "h57" and amount / t.unit * t.confirm_close < 5
