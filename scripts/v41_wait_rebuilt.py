@@ -17,7 +17,7 @@ def size(row, bars):
     return unit, min(row.prior_qty,.05*min(sells))*unit, float(trigger.close)
 
 
-def main():
+def sized_signals():
     cand = pd.read_parquet(CACHE/"h73-mother.parquet")
     g = cand[cand.eligible.eq(True)].copy()
     if g.exit.isna().any() or not (g.entry-g.confirm).eq(3*MIN).all():
@@ -36,6 +36,11 @@ def main():
     for col in ["r","stress","mfe","mae"]:
         g[col] *= factor
     g["path"] = [path*f for path,f in zip(g.path,factor)]
+    return g
+
+
+def main():
+    g = sized_signals()
     table = ranks(OUT/"historical-ranks.csv",BEGIN,END)
     roster = set(pd.read_csv(BASE/"seed.csv").symbol)
     results=[]
