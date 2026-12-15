@@ -17,9 +17,11 @@ def signals():
     return d
 
 
-def allocate(g, table, mode, double=False, *, reduced_risk=()):
+def allocate(g, table, mode, double=False, *, reduced_risk=(), total_fraction=.025):
     if mode not in ("h51", "h57", "h58") or not g.index.is_unique:
         raise ValueError("invalid policy or ids")
+    if not 0 < total_fraction <= .025:
+        raise ValueError("invalid total risk fraction")
     outstanding, rows = [], []
     reduced_risk = set(reduced_risk)
     day, last_window = None, None
@@ -54,7 +56,7 @@ def allocate(g, table, mode, double=False, *, reduced_risk=()):
                 or any(o[1] == t.symbol for o in outstanding)):
             continue
         fraction = .00125 if t.Index in reduced_risk else .0025
-        amount = min(fraction * equity, .025 * equity - sum(o[3] for o in outstanding), t.cap)
+        amount = min(fraction * equity, total_fraction * equity - sum(o[3] for o in outstanding), t.cap)
         if amount <= 0:
             continue
         if (mode == "h57" and amount / t.unit * t.confirm_close < 5
