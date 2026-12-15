@@ -10,10 +10,19 @@ def load(name):
     return pd.read_csv(OUT/name, parse_dates=["entry","stamp"], float_precision="round_trip")
 
 
-def main():
+def main(reduced=False):
     roster = set(pd.read_csv(BASE/"seed.csv").symbol)
     g = signals()
-    book, _ = allocate(g[g.symbol.isin(roster)], ranks(OUT/"historical-ranks.csv", BEGIN, END), "h51")
+    pool = g[g.symbol.isin(roster)]
+    reduced_risk = ()
+    if reduced:
+        from dtbacktest.v4 import CFG
+        bp = pool.slip*pool.unit/(pool["first"]+pool.price)*10000
+        tier = bp.round().astype(int)
+        np.testing.assert_allclose(bp,tier,atol=1e-10,rtol=0)
+        reduced_risk = pool.index[tier==CFG.slip_small_bp]
+    book, _ = allocate(pool, ranks(OUT/"historical-ranks.csv", BEGIN, END), "h51",
+                       reduced_risk=reduced_risk)
     d = book.reset_index(drop=True)
     sources = pd.concat([load("h51-market-capacity.csv"),load("h65-market-capacity.csv")])
     legs = d[KEY+["risk","unit","stop","be_time"]].merge(
@@ -38,12 +47,16 @@ def main():
             stats = metrics(b[b.entry>=start],start)
             rows.append(dict(policy=name,period=period,**stats))
     result = pd.DataFrame(rows)
-    result.to_csv(OUT/"h66-impact.csv",index=False)
-    targets.to_csv(OUT/"h66-size-exceptions.csv",index=False)
+    prefix = "h69" if reduced else "h66"
+    result.to_csv(OUT/f"{prefix}-impact.csv",index=False)
+    targets.to_csv(OUT/f"{prefix}-size-exceptions.csv",index=False)
     print("legs",len(legs),"stops",len(stops),"direction",len(targets),"total",int(legs.above_total.sum()))
     print(result.round(5).to_string(index=False))
 
 
 if __name__ == "__main__":
-    main()
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--reduced", action="store_true")
+    main(parser.parse_args().reduced)
 
