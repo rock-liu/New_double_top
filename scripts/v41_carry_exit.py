@@ -7,7 +7,9 @@ from scripts.v41_trigger import EarlyLoader, Loader, ReferenceActive, FOUR, MIN
 from scripts.v41_stop_stress import metrics
 
 
-def trial(t, progress_exit=False):
+def trial(t, progress_exit=False, *, fixed_hour=False):
+    if fixed_hour and not progress_exit:
+        raise ValueError("fixed_hour requires the progress-exit clock")
     early, late = EarlyLoader(t.symbol), Loader(t.symbol,None)
     model = ReferenceActive(t.peak,t.entry,t.first,t.slip*t.unit/(t.first+t.price))
     request = None
@@ -33,7 +35,7 @@ def trial(t, progress_exit=False):
                         raise ValueError("baseline diverged before funding exit")
                 return result
             if progress_exit and now==t.entry+59*MIN:
-                if model.mfe*.06*t.peak/t.unit < .5 and model.path[-1]<=0:
+                if fixed_hour or (model.mfe*.06*t.peak/t.unit < .5 and model.path[-1]<=0):
                     request = now+2*MIN
             if not progress_exit and now>t.entry and j in rates:
                 negative = negative+1 if rate<0 else 0
