@@ -7,7 +7,7 @@ from scripts.v41_trigger import EarlyLoader, Loader, ReferenceActive, FOUR, MIN
 from scripts.v41_stop_stress import metrics
 
 
-def trial(t):
+def trial(t, progress_exit=False):
     early, late = EarlyLoader(t.symbol), Loader(t.symbol,None)
     model = ReferenceActive(t.peak,t.entry,t.first,t.slip*t.unit/(t.first+t.price))
     request = None
@@ -19,7 +19,7 @@ def trial(t):
             rate = rates.get(j,0.)
             if request is not None and now == request:
                 model.carry += rate*model.qty*bars[j,0]
-                result = model.close(now,bars[j,0],"funding_exit")
+                result = model.close(now,bars[j,0],"progress_exit" if progress_exit else "funding_exit")
             else:
                 result = model.step(now,bars[j],rate,now>=model.expires)
             if result is not None:
@@ -27,12 +27,15 @@ def trial(t):
                 for col in ["r","stress","funding","mae","mfe"]:
                     result[col] *= factor
                 result["path"] = np.asarray(result["path"])*factor
-                if request is None or result["reason"]!="funding_exit":
+                if result["reason"] not in ("funding_exit","progress_exit"):
                     np.testing.assert_allclose(result["r"],t.r,atol=1e-10)
                     if result["exit"]!=t.exit or result["reason"]!=t.reason:
                         raise ValueError("baseline diverged before funding exit")
                 return result
-            if now>t.entry and j in rates:
+            if progress_exit and now==t.entry+59*MIN:
+                if model.mfe*.06*t.peak/t.unit < .5 and model.path[-1]<=0:
+                    request = now+2*MIN
+            if not progress_exit and now>t.entry and j in rates:
                 negative = negative+1 if rate<0 else 0
                 if request is None and negative>=2 and model.carry/t.unit<=-.25:
                     request = now+2*MIN
