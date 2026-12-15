@@ -24,11 +24,21 @@ def main():
     output=[]
     annual=[]
     per_symbol=[]
+    from scripts.v41_regime_risk import regime, inventory, history, FOUR
+    btc=history(next(job for job in inventory() if job[0]=="BTCUSDT")).close
+    if not btc.index.to_series().diff().dropna().eq(FOUR).all():
+        raise ValueError("incomplete BTC series")
+    regimes=[]
     for arm,total,reduced in [("standard",.025,()),("joint",.0125,g.index[g.rate.lt(0)])]:
         a,k,short=scenario(g,table,caps,False,total_fraction=total,reduced_risk=reduced)
         b,k2,short2=scenario(g,table,caps,True,total_fraction=total,reduced_risk=reduced)
         held=a[a.entry>=CUT].copy()
         held["usd"]=held.net*held.risk
+        held["regime"]=[regime(t,btc) for t in held.window]
+        for name,d in held.groupby("regime"):
+            regimes.append(dict(arm=arm,regime=name,n=len(d),mean=d.net.mean(),
+                                win=d.net.gt(0).mean(),usd=d.usd.sum(),
+                                year2025=int(d.entry.dt.year.eq(2025).sum())))
         for (year,symbol),d in held.groupby([held.entry.dt.year,"symbol"]):
             per_symbol.append(dict(arm=arm,year=year,symbol=symbol,n=len(d),
                                    sum_r=d.net.sum(),usd=d.usd.sum()))
@@ -51,6 +61,9 @@ def main():
     years.to_csv(OUT/"h100-annual.csv",index=False)
     p=pd.DataFrame(per_symbol)
     p.to_csv(OUT/"h102-symbol-year.csv",index=False)
+    states=pd.DataFrame(regimes)
+    states.to_csv(OUT/"h103-market-regime.csv",index=False)
+    print(states.round(5).to_string(index=False))
     for arm,sub in p[p.year.eq(2025)].groupby("arm"):
         worst=sub.nsmallest(3,"sum_r")
         remaining=sub.drop(worst.index)
