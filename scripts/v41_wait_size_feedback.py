@@ -9,8 +9,8 @@ from scripts.v41_after_trigger import tape_slice, flow
 tape = lru_cache(maxsize=400)(tape_slice)
 
 
-def scenario(g, table, caps, double, *, reduced_risk=()):
-    current,_ = allocate(g,table,"h51",double,reduced_risk=reduced_risk)
+def scenario(g, table, caps, double, *, reduced_risk=(), total_fraction=.025):
+    current,_ = allocate(g,table,"h51",double,reduced_risk=reduced_risk,total_fraction=total_fraction)
     source = g.set_index(KEY)
     for rounds in range(1,16):
         prices = g.price.copy()
@@ -33,10 +33,11 @@ def scenario(g, table, caps, double, *, reduced_risk=()):
                 prices.at[t.Index] = max(t.price,proxy)
         updated = reprice(g,g["first"],prices).drop(columns="net")
         updated.loc[penalties,["r","stress"]] = updated.loc[penalties,["r","stress"]].clip(upper=-1.10)
-        check,_ = allocate(updated,table,"h51",double,reduced_risk=reduced_risk)
+        check,_ = allocate(updated,table,"h51",double,reduced_risk=reduced_risk,total_fraction=total_fraction)
         if check.index.equals(current.index) and np.allclose(check.risk,current.risk,rtol=0,atol=1e-10):
             return check,rounds,len(penalties)
-        if set(check.index)-set(current.index):
+        keys = pd.MultiIndex.from_frame(check[KEY])
+        if not keys.isin(caps.index).all():
             raise ValueError("new allocation requires additional trade references")
         current = check
     raise ValueError("quantity-dependent stress did not converge")
