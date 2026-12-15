@@ -23,9 +23,15 @@ def main():
     table=ranks(OUT/"historical-ranks.csv",BEGIN,END)
     output=[]
     annual=[]
+    per_symbol=[]
     for arm,total,reduced in [("standard",.025,()),("joint",.0125,g.index[g.rate.lt(0)])]:
         a,k,short=scenario(g,table,caps,False,total_fraction=total,reduced_risk=reduced)
         b,k2,short2=scenario(g,table,caps,True,total_fraction=total,reduced_risk=reduced)
+        held=a[a.entry>=CUT].copy()
+        held["usd"]=held.net*held.risk
+        for (year,symbol),d in held.groupby([held.entry.dt.year,"symbol"]):
+            per_symbol.append(dict(arm=arm,year=year,symbol=symbol,n=len(d),
+                                   sum_r=d.net.sum(),usd=d.usd.sum()))
         for period,start in [("full",BEGIN),("later",CUT)]:
             normal=a[a.entry>=start]
             double=b[b.entry>=start]
@@ -43,6 +49,14 @@ def main():
     result.to_csv(OUT/"h98-preflight-execution.csv",index=False)
     years=pd.DataFrame(annual)
     years.to_csv(OUT/"h100-annual.csv",index=False)
+    p=pd.DataFrame(per_symbol)
+    p.to_csv(OUT/"h102-symbol-year.csv",index=False)
+    for arm,sub in p[p.year.eq(2025)].groupby("arm"):
+        worst=sub.nsmallest(3,"sum_r")
+        remaining=sub.drop(worst.index)
+        print(arm,"symbols",len(sub),"negative",int(sub.sum_r.lt(0).sum()),
+              "repeated",int(sub.n.gt(1).sum()),"worst3",worst.symbol.tolist(),
+              "mean_without_worst3",remaining.sum_r.sum()/remaining.n.sum())
     print(years[years.period.eq("later")].round(5).to_string(index=False))
     print(result[["arm","period","n","mean","lo","dd","stress_mean","mc25","short_full"]]
           .round(5).to_string(index=False))
