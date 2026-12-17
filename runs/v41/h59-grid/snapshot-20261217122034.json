@@ -1,0 +1,10 @@
+{
+  "arm": "1a2b5912987deb988fc4856d6ba133daa6bec032149de56279efda0091098b4d",
+  "grid": "5009ab98c23e111af1f5a48253cdc3dd1d9564a65c908cb395c7dbf2531537d5",
+  "live_orders": false,
+  "observed_at": "2026-12-17 12:20:34.798573+00:00",
+  "previous": "cabca470ad1a6bc6e529f41d9db8f2defd6fff5115b192f415e6411b1592ed8f",
+  "seed": "a727e512df7a8591b52d95a0cb6d9b65358c834e6c191402499f1a11a860a9cc",
+  "source": "https://fapi.binance.com/fapi/v1/exchangeInfo",
+  "source_sha": "c23a177378e2aadb6a8ddb00c3877800cc95116fcb438666bad1b2e1808e0bf2"
+}

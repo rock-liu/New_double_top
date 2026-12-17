@@ -1,0 +1,7 @@
+policy,double,candidates,raw_tied,tied_minutes,tied_candidates,partial,original,added,removed,resized,delta_usdt
+all,False,507,77,20,73,3,378,9,12,54,-58.323970372362965
+all,True,507,77,20,73,3,378,9,12,55,-56.474250162364115
+preflight,False,405,59,15,55,3,304,7,5,50,-136.13366617534302
+preflight,True,405,59,15,55,3,304,7,5,50,-138.88323091953316
+joint,False,405,59,15,55,3,300,4,5,53,-28.97226191514892
+joint,True,405,59,15,55,3,302,4,5,53,-27.975445759804643
