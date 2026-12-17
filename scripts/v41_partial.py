@@ -8,13 +8,14 @@ from scripts.v41_prints import daily
 from dtbacktest.v4 import CFG
 
 
-def main(stress_test=False, lot=False):
+def main(stress_test=False, lot=False, collect=False):
     if lot:
         from scripts.v41_lot_stress import align, rules
         grid = rules()
         stress_test = True
     g,table,caps,_ = inputs()
     results,details = [],[]
+    ledgers = {}
     for double in (False,True):
         for share,adverse in ([(.05,False),(.05,True)] if stress_test else [(1.,False),(.05,False)]):
             changes = {}
@@ -64,6 +65,8 @@ def main(stress_test=False, lot=False):
             d.entry = pd.to_datetime(d.entry)
             if book["opened"] or len(f)!=len(book["entries"]) or f.qty.gt(0).sum()!=len(d):
                 raise ValueError("unreconciled fills")
+            if collect:
+                ledgers[double,adverse] = d.set_index(["symbol","entry"])
             details.append(f[f.qty<f.requested].assign(double=double,share=share))
             for name,a,x in [("full",f,d),("later",f[f.entry>=CUT],d[d.entry>=CUT])]:
                 partial = (a.qty<a.requested)&(a.qty>0)
@@ -71,6 +74,8 @@ def main(stress_test=False, lot=False):
                                     zero=(a.qty==0).sum(),tiny=a.nominal.between(0,5,inclusive="neither").sum(),
                                     partial_same=(partial&a.same_minute).sum(),released=a.released.sum(),
                                     mean=x.net.mean(),usd=(x.net*x.risk).sum()))
+    if collect:
+        return ledgers
     out = pd.DataFrame(results)
     print(out.to_string(index=False))
     if lot:
