@@ -1,0 +1,13 @@
+{
+  "bars": "c5e58ad33619a4a82938c4014dec059e8c5966fad96a7adeb1741c883a22169d",
+  "code": {
+    "v41_coverage.py": "5fbcd0137de8105a62d238ac9f29b0ed93467d5baaa92bb4ea87783cf165f1e3",
+    "v41_prospective_coverage.py": "15a73b319c7569497cfcc6f8d02c2aac55847dfe671f761c5d46ca81510274d9"
+  },
+  "cold": {},
+  "count": 516,
+  "cutoff": "2026-12-17 12:00:00+00:00",
+  "live_orders": false,
+  "roster": "6af8a0867136db59459f5c459e405bdefb714d3047b8d867aa1fb0fa704cff68",
+  "strategy_credit": false
+}
