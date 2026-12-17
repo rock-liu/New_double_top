@@ -7,7 +7,7 @@ MIN = pd.Timedelta(minutes=1)
 FOUR = 240*MIN
 
 
-def portfolio(signals, table, cutoff, double=False):
+def portfolio(signals, table, cutoff, double=False, *, settle=None):
     if str(cutoff.tz)!="UTC" or cutoff.floor("4h")!=cutoff:
         raise ValueError("invalid cutoff")
     balance = opening = 10000.
@@ -38,7 +38,7 @@ def portfolio(signals, table, cutoff, double=False):
             if symbol not in active or active[symbol]["entry"]!=str(t.entry):
                 continue
             row = active.pop(symbol)
-            net = float(t.stress if double else t.r)
+            net = float(t.stress if double else t.r) if settle is None else float(settle(t,row["quantity"],double))
             if not isfinite(net):
                 raise ValueError("missing settlement")
             balance += row["risk"]*net
