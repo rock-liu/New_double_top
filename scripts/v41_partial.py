@@ -66,6 +66,7 @@ def main(stress_test=False, lot=False, collect=False):
             if book["opened"] or len(f)!=len(book["entries"]) or f.qty.gt(0).sum()!=len(d):
                 raise ValueError("unreconciled fills")
             if collect:
+                d["entry_delta"] = [changes.get((t.symbol,t.entry),0.) for t in d.itertuples()]
                 ledgers[double,adverse] = d.set_index(["symbol","entry"])
             details.append(f[f.qty<f.requested].assign(double=double,share=share))
             for name,a,x in [("full",f,d),("later",f[f.entry>=CUT],d[d.entry>=CUT])]:
