@@ -28,3 +28,18 @@ def test_unverified_stop_and_entry_are_penalized():
     assert run(2,sell=1,buy=10)==(-1.10,False,True)
     with pytest.raises(ValueError):
         run(2,sell=1,buy=float("nan"))
+
+
+def test_late_print_waits_for_next_close():
+    from scripts.v41_delayed import deferred
+    row = SimpleNamespace(symbol="A",exit=T+MIN,reason="stop",price=101.,first=101.,
+                          stop=101.,slip=.001,unit=6.,funding=0.)
+    def run(at, data):
+        return deferred(row,3.,False,at,dict(sell=10,buy=10),lambda s,t:data)
+    assert run(T+MIN,prints()) is None
+    assert run(T+2*MIN,prints())<0
+    with pytest.raises(ValueError,match="unverified"):
+        run(T+2*MIN,prints().iloc[:-1])
+    row.exit = T
+    with pytest.raises(ValueError,match="funding"):
+        run(T+MIN,prints())

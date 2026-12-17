@@ -43,3 +43,18 @@ def test_no_late_funding_or_future_settlement():
     x.rate_time = START
     with pytest.raises(ValueError):
         portfolio([x],None,START+FOUR)
+
+
+def test_deferred_close_keeps_slot_and_balance():
+    def defer(t,qty,double,now):
+        return None if now==t.exit else -1.
+    x = [signal(0,exit=START+FOUR)]
+    first = portfolio(x,None,START+FOUR,settle_at=defer)
+    assert first["reserved"]==25 and first["balance"]==10000 and not first["settled"]
+    x.extend([signal(0,START+FOUR),signal(0,START+FOUR+MIN)])
+    final = portfolio(x,None,START+2*FOUR,settle_at=defer)
+    assert len(final["entries"])==2 and final["balance"]==9975
+    assert final["opened"][0]["decision"]==str(START+FOUR+MIN)
+    assert final["settled"][0]["exit"]==str(START+FOUR+MIN)
+    with pytest.raises(ValueError,match="unresolved"):
+        portfolio(x,None,START+2*FOUR,settle_at=lambda *args:None)

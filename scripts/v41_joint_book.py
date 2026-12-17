@@ -7,9 +7,11 @@ MIN = pd.Timedelta(minutes=1)
 FOUR = 240*MIN
 
 
-def portfolio(signals, table, cutoff, double=False, *, settle=None):
+def portfolio(signals, table, cutoff, double=False, *, settle=None, settle_at=None):
     if str(cutoff.tz)!="UTC" or cutoff.floor("4h")!=cutoff:
         raise ValueError("invalid cutoff")
+    if settle is not None and settle_at is not None:
+        raise ValueError('conflicting settlement methods')
     balance = opening = 10000.
     streak = 0
     day = None
@@ -30,6 +32,8 @@ def portfolio(signals, table, cutoff, double=False, *, settle=None):
             if not t.entry<t.exit<=cutoff:
                 raise ValueError("invalid close")
             events.append((t.exit,0,0,t.symbol,t))
+            if settle_at is not None and t.exit+MIN<=cutoff:
+                events.append((t.exit+MIN,0,0,t.symbol,t))
     for stamp,decision,_,symbol,t in sorted(events,key=lambda e:e[:4]):
         date = stamp.tz_convert("Asia/Shanghai").date()
         if date!=day:
@@ -37,8 +41,17 @@ def portfolio(signals, table, cutoff, double=False, *, settle=None):
         if not decision:
             if symbol not in active or active[symbol]["entry"]!=str(t.entry):
                 continue
-            row = active.pop(symbol)
-            net = float(t.stress if double else t.r) if settle is None else float(settle(t,row["quantity"],double))
+            row = active[symbol]
+            if settle_at is not None:
+                net = settle_at(t,row["quantity"],double,stamp)
+                if net is None:
+                    if stamp!=t.exit:
+                        raise ValueError("unresolved deferred settlement")
+                    continue
+            else:
+                net = (t.stress if double else t.r) if settle is None else settle(t,row["quantity"],double)
+            active.pop(symbol)
+            net = float(net)
             if not isfinite(net):
                 raise ValueError("missing settlement")
             balance += row["risk"]*net
