@@ -1,0 +1,5 @@
+eligible,open_at_cut,size,min,max
+False,False,103,39,237
+False,True,381,1,237
+True,False,69,11,237
+True,True,442,1,237
