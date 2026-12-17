@@ -1,0 +1,61 @@
+"""H117. Joint paper risk ledger. Only a settlement event can release risk."""
+from math import fsum, isfinite
+import pandas as pd
+from scripts.v41_continuous import universe
+
+MIN = pd.Timedelta(minutes=1)
+FOUR = 240*MIN
+
+
+def portfolio(signals, table, cutoff, double=False):
+    if str(cutoff.tz)!="UTC" or cutoff.floor("4h")!=cutoff:
+        raise ValueError("invalid cutoff")
+    balance = opening = 10000.
+    streak = 0
+    day = None
+    halted = False
+    active, entries, settled = {}, [], []
+    events = []
+    seen = set()
+    for t in signals:
+        key = (t.symbol,t.entry)
+        if (key in seen or t.entry!=t.placed+MIN or t.entry>=cutoff
+                or not MIN<=t.placed-t.rate_time<=720*MIN
+                or not all(map(isfinite,[t.priority,t.rate,t.cap,t.unit]))
+                or t.unit<=0 or t.cap<0):
+            raise ValueError("invalid decision")
+        seen.add(key)
+        events.append((t.placed,1,-t.priority,t.symbol,t))
+        if pd.notna(t.exit):
+            if not t.entry<t.exit<=cutoff:
+                raise ValueError("invalid close")
+            events.append((t.exit,0,0,t.symbol,t))
+    for stamp,decision,_,symbol,t in sorted(events,key=lambda e:e[:4]):
+        date = stamp.tz_convert("Asia/Shanghai").date()
+        if date!=day:
+            day, opening, streak, halted = date, balance, 0, False
+        if not decision:
+            if symbol not in active or active[symbol]["entry"]!=str(t.entry):
+                continue
+            row = active.pop(symbol)
+            net = float(t.stress if double else t.r)
+            if not isfinite(net):
+                raise ValueError("missing settlement")
+            balance += row["risk"]*net
+            streak = streak+1 if net<0 else 0
+            halted |= streak>=5 or balance<=.9*opening
+            settled.append(dict(**row,exit=str(stamp),net=net,balance=balance))
+            continue
+        if (halted or balance<=2500 or len(active)>=10 or symbol in active or
+                universe.base_asset(symbol) in universe.excluded_bases(stamp,table)):
+            continue
+        room = .0125*balance-fsum(o["risk"] for o in active.values())
+        risk = float(min(room,t.cap,balance*(.00125 if t.rate<0 else .0025)))
+        if risk<=0:
+            continue
+        row = dict(symbol=symbol,entry=str(t.entry),decision=str(stamp),
+                   risk=risk,quantity=risk/t.unit)
+        entries.append(row)
+        active[symbol] = row
+    return dict(entries=entries,settled=settled,opened=list(active.values()),balance=balance,
+                reserved=fsum(r["risk"] for r in active.values()),live_orders=False)
