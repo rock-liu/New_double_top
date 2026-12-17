@@ -7,7 +7,7 @@ MIN = pd.Timedelta(minutes=1)
 FOUR = 240*MIN
 
 
-def portfolio(signals, table, cutoff, double=False, *, settle=None, settle_at=None):
+def portfolio(signals, table, cutoff, double=False, *, settle=None, settle_at=None, fill_at=None):
     if str(cutoff.tz)!="UTC" or cutoff.floor("4h")!=cutoff:
         raise ValueError("invalid cutoff")
     if settle is not None and settle_at is not None:
@@ -28,6 +28,10 @@ def portfolio(signals, table, cutoff, double=False, *, settle=None, settle_at=No
             raise ValueError("invalid decision")
         seen.add(key)
         events.append((t.placed,1,-t.priority,t.symbol,t))
+        if fill_at is not None:
+            if t.entry+MIN>cutoff or t.entry.floor("min")!=t.entry:
+                raise ValueError("incomplete entry minute")
+            events.append((t.entry+MIN,-1,0,t.symbol,t))
         if pd.notna(t.exit):
             if not t.entry<t.exit<=cutoff:
                 raise ValueError("invalid close")
@@ -38,6 +42,18 @@ def portfolio(signals, table, cutoff, double=False, *, settle=None, settle_at=No
         date = stamp.tz_convert("Asia/Shanghai").date()
         if date!=day:
             day, opening, streak, halted = date, balance, 0, False
+        if decision==-1:
+            row = active.get(symbol)
+            if row is None or row["entry"]!=str(t.entry):
+                continue
+            qty = float(fill_at(t,row["quantity"],stamp))
+            if not isfinite(qty) or not 0<=qty<=row["quantity"]:
+                raise ValueError("invalid fill quantity")
+            if not qty:
+                active.pop(symbol)
+            elif qty<row["quantity"]:
+                active[symbol] = dict(row,quantity=qty,risk=qty*t.unit)
+            continue
         if not decision:
             if symbol not in active or active[symbol]["entry"]!=str(t.entry):
                 continue

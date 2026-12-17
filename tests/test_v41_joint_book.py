@@ -58,3 +58,27 @@ def test_deferred_close_keeps_slot_and_balance():
     assert final["settled"][0]["exit"]==str(START+FOUR+MIN)
     with pytest.raises(ValueError,match="unresolved"):
         portfolio(x,None,START+2*FOUR,settle_at=lambda *args:None)
+
+
+def test_partial_fill_releases_only_after_minute():
+    x = [signal(i) for i in range(5)]
+    x.extend([signal(5,START+MIN),signal(6,START+2*MIN)])
+    def fill(t,q,now):
+        assert now==t.entry+MIN
+        return q/2 if t.symbol=="T0USDT" else q
+    book = portfolio(x,None,START+FOUR,fill_at=fill)
+    assert book["entries"][0]["risk"]==25
+    assert book["opened"][0]["risk"]==12.5
+    assert book["entries"][-1]["symbol"]=="T6USDT"
+    assert book["entries"][-1]["risk"]==12.5
+    assert book["reserved"]==125 and len(book["entries"])==6
+
+
+def test_partial_before_same_minute_exit_and_zero():
+    x = [signal(0,exit=START+2*MIN)]
+    book = portfolio(x,None,START+FOUR,fill_at=lambda t,q,now:q/2)
+    assert book["balance"]==9987.5 and book["reserved"]==0
+    empty = portfolio(x,None,START+FOUR,fill_at=lambda t,q,now:0)
+    assert not empty["settled"] and not empty["opened"]
+    with pytest.raises(ValueError,match="invalid fill"):
+        portfolio(x,None,START+FOUR,fill_at=lambda t,q,now:q+1)
