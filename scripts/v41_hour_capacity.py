@@ -27,7 +27,7 @@ def constrain(g):
     return g.assign(cap=np.minimum(g.cap,pd.Series(limits)))
 
 
-def main():
+def inputs():
     g = sized_signals()
     roster = set(pd.read_csv(BASE/"seed.csv").symbol)-set(pd.read_csv(OUT/"h96-preflight.csv").symbol)
     rates = pd.read_csv(OUT/"h80-funding-panel.csv", parse_dates=["entry","placed","rate_time"])
@@ -42,6 +42,11 @@ def main():
     caps = caps.set_index(["symbol","entry"]).sort_index()
     table = ranks(OUT/"historical-ranks.csv", BEGIN, END)
     joint = dict(total_fraction=.0125,reduced_risk=g.index[g.rate.lt(0)])
+    return g, table, caps, joint
+
+
+def main():
+    g, table, caps, joint = inputs()
     d = constrain(g)
     books = [allocate(d,table,"h51",stress,**joint)[0] for stress in (False,True)]
     union = pd.concat(books).drop_duplicates(["symbol","entry"])
