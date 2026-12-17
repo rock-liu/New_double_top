@@ -82,3 +82,15 @@ def test_partial_before_same_minute_exit_and_zero():
     assert not empty["settled"] and not empty["opened"]
     with pytest.raises(ValueError,match="invalid fill"):
         portfolio(x,None,START+FOUR,fill_at=lambda t,q,now:q+1)
+
+
+def test_floor_applies_before_fill_not_after():
+    x = signal(0,exit=START+2*MIN)
+    x.confirm_close = .39
+    assert not portfolio([x],None,START+FOUR,min_notional=5)["entries"]
+    x.confirm_close = .4
+    book = portfolio([x],None,START+FOUR,min_notional=5,fill_at=lambda t,q,now:q/10)
+    assert book["settled"][0]["risk"]==2.5
+    x.confirm_close = float("nan")
+    with pytest.raises(ValueError,match="decision price"):
+        portfolio([x],None,START+FOUR,min_notional=5)

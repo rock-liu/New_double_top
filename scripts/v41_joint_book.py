@@ -7,9 +7,11 @@ MIN = pd.Timedelta(minutes=1)
 FOUR = 240*MIN
 
 
-def portfolio(signals, table, cutoff, double=False, *, settle=None, settle_at=None, fill_at=None):
+def portfolio(signals, table, cutoff, double=False, *, settle=None, settle_at=None, fill_at=None, min_notional=0.):
     if str(cutoff.tz)!="UTC" or cutoff.floor("4h")!=cutoff:
         raise ValueError("invalid cutoff")
+    if not isfinite(min_notional) or min_notional<0:
+        raise ValueError("invalid minimum")
     if settle is not None and settle_at is not None:
         raise ValueError('conflicting settlement methods')
     balance = opening = 10000.
@@ -82,6 +84,11 @@ def portfolio(signals, table, cutoff, double=False, *, settle=None, settle_at=No
         risk = float(min(room,t.cap,balance*(.00125 if t.rate<0 else .0025)))
         if risk<=0:
             continue
+        if min_notional:
+            if not isfinite(t.confirm_close) or t.confirm_close<=0:
+                raise ValueError("invalid decision price")
+            if risk/t.unit*t.confirm_close<min_notional:
+                continue
         row = dict(symbol=symbol,entry=str(t.entry),decision=str(stamp),
                    risk=risk,quantity=risk/t.unit)
         entries.append(row)
