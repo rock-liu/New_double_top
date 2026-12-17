@@ -94,3 +94,25 @@ def test_floor_applies_before_fill_not_after():
     x.confirm_close = float("nan")
     with pytest.raises(ValueError,match="decision price"):
         portfolio([x],None,START+FOUR,min_notional=5)
+
+
+def test_lot_size_precedes_reservation():
+    x = [signal(i) for i in range(6)]
+    b = portfolio(x,None,START+FOUR,size_at=lambda t,q:int(q))
+    assert len(b["entries"])==6 and b["reserved"]==124
+    assert b["entries"][-1]["quantity"]==2
+    with pytest.raises(ValueError,match="rounded order"):
+        portfolio(x,None,START+FOUR,size_at=lambda t,q:q+1)
+
+
+def test_lot_alignment_and_minimum():
+    from scripts.v41_lot_stress import align
+    rule = dict(m_step="0.1",l_step="0.15",m_min="0.1",l_min="0.15",
+                m_max="9",l_max="6",notional="5")
+    assert align(rule,.59)==.3
+    assert align(rule,.095)==0
+    assert align(rule,10)==6
+    assert align(rule,.59,10)==0
+    assert align(rule,.6,10)==.6
+    with pytest.raises(ValueError):
+        align(rule,float("nan"))

@@ -7,7 +7,7 @@ MIN = pd.Timedelta(minutes=1)
 FOUR = 240*MIN
 
 
-def portfolio(signals, table, cutoff, double=False, *, settle=None, settle_at=None, fill_at=None, min_notional=0.):
+def portfolio(signals, table, cutoff, double=False, *, settle=None, settle_at=None, fill_at=None, min_notional=0., size_at=None):
     if str(cutoff.tz)!="UTC" or cutoff.floor("4h")!=cutoff:
         raise ValueError("invalid cutoff")
     if not isfinite(min_notional) or min_notional<0:
@@ -84,13 +84,21 @@ def portfolio(signals, table, cutoff, double=False, *, settle=None, settle_at=No
         risk = float(min(room,t.cap,balance*(.00125 if t.rate<0 else .0025)))
         if risk<=0:
             continue
+        quantity = risk/t.unit
+        if size_at is not None:
+            quantity = size_at(t,quantity)
+            if not isfinite(quantity) or not 0<=quantity<=risk/t.unit:
+                raise ValueError("invalid rounded order")
+            if not quantity:
+                continue
+            risk = quantity*t.unit
         if min_notional:
             if not isfinite(t.confirm_close) or t.confirm_close<=0:
                 raise ValueError("invalid decision price")
-            if risk/t.unit*t.confirm_close<min_notional:
+            if quantity*t.confirm_close<min_notional:
                 continue
         row = dict(symbol=symbol,entry=str(t.entry),decision=str(stamp),
-                   risk=risk,quantity=risk/t.unit)
+                   risk=risk,quantity=quantity)
         entries.append(row)
         active[symbol] = row
     return dict(entries=entries,settled=settled,opened=list(active.values()),balance=balance,

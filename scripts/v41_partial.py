@@ -8,7 +8,11 @@ from scripts.v41_prints import daily
 from dtbacktest.v4 import CFG
 
 
-def main(stress_test=False):
+def main(stress_test=False, lot=False):
+    if lot:
+        from scripts.v41_lot_stress import align, rules
+        grid = rules()
+        stress_test = True
     g,table,caps,_ = inputs()
     results,details = [],[]
     for double in (False,True):
@@ -25,6 +29,8 @@ def main(stress_test=False):
                 if not 0<=available<float("inf"):
                     raise ValueError("invalid volume")
                 qty = min(requested,available*share)
+                if lot:
+                    qty = align(grid[t.symbol],qty)
                 price = t.first
                 if adverse and qty<requested and qty>0:
                     bars,digest = daily(t.symbol,t.entry.date())
@@ -51,7 +57,8 @@ def main(stress_test=False):
                 return net+changes.get((t.symbol,t.entry),0.)*(1-CFG.taker_fee-(1+int(stress))*slip)/t.unit
 
             book = portfolio(g.itertuples(),table,(g.exit.max()+MIN).ceil("4h"),double,
-                             settle_at=settle,fill_at=fill,min_notional=5. if stress_test else 0.)
+                             settle_at=settle,fill_at=fill,min_notional=5. if stress_test and not lot else 0.,
+                             size_at=(lambda t,q:align(grid[t.symbol],q,t.confirm_close)) if lot else None)
             f = pd.DataFrame(fills)
             d = pd.DataFrame(book["settled"])
             d.entry = pd.to_datetime(d.entry)
@@ -66,6 +73,10 @@ def main(stress_test=False):
                                     mean=x.net.mean(),usd=(x.net*x.risk).sum()))
     out = pd.DataFrame(results)
     print(out.to_string(index=False))
+    if lot:
+        out.to_csv(OUT/"h122-lot.csv",index=False)
+        pd.concat(details).query("qty == 0").drop_duplicates().to_csv(OUT/"h122-zero.csv",index=False)
+        return
     if stress_test:
         out.to_csv(OUT/"h121-price-floor.csv",index=False)
         return
@@ -75,4 +86,4 @@ def main(stress_test=False):
 
 if __name__=="__main__":
     import sys
-    main("--price-floor" in sys.argv)
+    main("--price-floor" in sys.argv,"--lot" in sys.argv)
